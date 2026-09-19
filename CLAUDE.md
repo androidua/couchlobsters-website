@@ -13,6 +13,9 @@ Jess & Dima. Built as plain HTML/CSS/JS (no frameworks, no build step required).
 **Live domain:** couchlobsters.com  
 **GitHub repo:** https://github.com/androidua/couchlobsters-website  
 **Hosting:** Cloudflare Pages (auto-deploys when changes are pushed to `main` branch)  
+**www:** `www.couchlobsters.com` 301-redirects to the apex via a Cloudflare **Redirect Rule** (dashboard →
+Rules → Redirect Rules, "www → apex") — it lives in Cloudflare, not this repo. The `www` DNS record must stay
+proxied (orange cloud) or the rule stops firing and www returns HTTP 522 (the Pages project only lists the apex).  
 **Workflow:** Edit files locally → `git push` → Cloudflare auto-deploys within ~2 minutes
 
 ---
@@ -140,7 +143,7 @@ const UPCOMING_EPISODES = [
     films: ["Film A (year)", "Film B (year)"],   // shown as "A VS B" on the card
     artworks: [
       "https://...",   // poster for Film A — use TMDB: https://www.themoviedb.org/
-      "https://..."    // poster for Film B — TMDB URL format: https://media.themoviedb.org/t/p/w500/POSTER_PATH.jpg
+      "https://..."    // poster for Film B — TMDB URL format: https://image.tmdb.org/t/p/w500/POSTER_PATH.jpg
     ],
     status: "recorded",       // "recorded" → "✳ Recorded · Releasing Soon" badge
                               // "scheduled" → "Coming Soon" badge (+ expectedDate if set)
@@ -156,8 +159,11 @@ episode sync adds it to `EPISODES` automatically, and the sync's follow-up issue
 
 **To hide the section entirely** (e.g. between seasons): set `UPCOMING_EPISODES = []`.
 
-**TMDB poster URL pattern:** `https://media.themoviedb.org/t/p/w500/POSTER_PATH.jpg`
-Find it by searching the film on https://www.themoviedb.org/ and copying the poster path from the image URL.
+**TMDB poster URL pattern:** `https://image.tmdb.org/t/p/w500/POSTER_PATH.jpg`
+Find it by searching the film on https://www.themoviedb.org/ and copying the poster path from the image URL
+(the film page's `og:image` has it). Use `image.tmdb.org` directly — `media.themoviedb.org` now 301-redirects
+there, costing an extra round trip per poster. Confirm the right film by director/year: titles collide
+(e.g. several films are called "The Raid").
 
 ---
 
@@ -214,7 +220,7 @@ Semantic versioning — bump in README badge + git tag in same commit:
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-Current version: **v1.4.2**
+Current version: **v1.4.3**
 
 ### Pre-commit README checklist (minor and major bumps)
 

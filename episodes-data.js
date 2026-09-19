@@ -6,7 +6,8 @@
 // Rendered as teaser cards in the "Next Episode" homepage section, in array
 // order. Set to [] (empty array) to hide the section entirely.
 //   films:        two "Title (year)" strings, shown as "A VS B"
-//   artworks:     TMDB poster URLs (https://media.themoviedb.org/t/p/w500/…) or null
+//   artworks:     TMDB poster URLs (https://image.tmdb.org/t/p/w500/…) or null
+//                 (media.themoviedb.org now 301-redirects there — use image.tmdb.org)
 //   status:       "recorded"  → "✳ Recorded · Releasing Soon" badge
 //                 "scheduled" → "Coming Soon" badge (+ expectedDate if set)
 //   label:        optional card label; defaults to "Next Episode"
@@ -16,11 +17,22 @@ const UPCOMING_EPISODES = [
   {
     films: ["The Studio (2025)", "A Real Pain (2024)"],
     artworks: [
-      "https://media.themoviedb.org/t/p/w500/2c6ofLTa5CRfeQjVA1bWiYBdxQN.jpg",
-      "https://media.themoviedb.org/t/p/w500/67xRIXm5TxXRT4nV2V4AEJ9yq2d.jpg"
+      "https://image.tmdb.org/t/p/w500/2c6ofLTa5CRfeQjVA1bWiYBdxQN.jpg",
+      "https://image.tmdb.org/t/p/w500/67xRIXm5TxXRT4nV2V4AEJ9yq2d.jpg"
+    ],
+    status: "recorded",
+    label: "Next Episode",
+    teaser: null,
+    expectedDate: null
+  },
+  {
+    films: ["Roofman (2025)", "The Raid (2011)"],
+    artworks: [
+      "https://image.tmdb.org/t/p/w500/wXDFtcnYtevleGzCmAD2ReQnJ4l.jpg",
+      "https://image.tmdb.org/t/p/w500/Abnm1Ws3JH0ReCfEhLMPwPcMcGO.jpg"
     ],
     status: "scheduled",
-    label: "Next Episode",
+    label: "Up Next",
     teaser: null,
     expectedDate: null
   }
