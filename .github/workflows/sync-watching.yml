@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write           # Allows GITHUB_TOKEN to push commits
+  actions: write            # keepalive: re-enable the scheduled workflows (see last step)
 
 # Coalesce overlapping runs so two syncs never race on the same push.
 concurrency:
@@ -35,11 +36,21 @@ jobs:
       - name: Convert CSV → watching-data.js
         run: |
           python3 - <<'PYEOF'
-          import csv, json
+          import csv, json, sys
+
+          # If the sheet is unpublished or Google serves an error page with a
+          # 200, the CSV has no usable header / no rows. Fail loudly instead of
+          # committing an empty WATCHING array that would blank the page.
+          REQUIRED = {'title', 'who', 'type', 'status', 'date'}
 
           rows = []
           with open('/tmp/watching.csv', newline='', encoding='utf-8-sig') as f:
-              for row in csv.DictReader(f):
+              reader = csv.DictReader(f)
+              missing = REQUIRED - {h.strip() for h in (reader.fieldnames or [])}
+              if missing:
+                  sys.exit(f'CSV is missing column(s) {sorted(missing)} — sheet unpublished '
+                           f'or restructured? Refusing to overwrite watching-data.js.')
+              for row in reader:
                   # Skip blank rows (e.g. accidental empty lines in the sheet)
                   if not row.get('title', '').strip():
                       continue
@@ -51,6 +62,9 @@ jobs:
                       'date':   row.get('date',   '').strip(),
                       'notes':  row.get('notes',  '').strip(),
                   })
+
+          if not rows:
+              sys.exit('Sheet returned 0 picks — refusing to wipe watching-data.js.')
 
           # Build the JS file — no timestamp so the file only changes when data changes
           out = [
@@ -82,3 +96,15 @@ jobs:
             git pull --rebase origin main &&
             git push
           )
+
+      # See the matching step in sync-episodes.yml: resets GitHub's 60-day
+      # inactivity clock for both scheduled workflows without a dummy commit.
+      - name: Keep scheduled workflows enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in sync-episodes.yml sync-watching.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+            echo "✓ $wf enabled"
+          done

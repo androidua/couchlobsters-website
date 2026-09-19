@@ -7,12 +7,18 @@ number), they are prepended to the EPISODES array in episodes-data.js and the
 sitemap <lastmod> dates for the homepage and episodes page are refreshed.
 
 Per-episode Apple Podcasts URLs are filled automatically from the iTunes
-Lookup API. Spotify per-episode URLs are not available without authenticated
-API access, so new episodes default to the show URL — the follow-up GitHub
-issue (opened by the workflow) reminds us to paste the real link.
+Lookup API. Apple can take a day or two to index a new episode, so any entry
+still carrying the Apple show URL is retried on every run until it resolves.
+Spotify per-episode URLs are not available without authenticated API access,
+so new episodes default to the show URL — the follow-up GitHub issue (opened
+by the workflow) reminds us to paste the real link.
+
+Sets the step output `new_episodes` (count) so the workflow can tell a new
+episode apart from an Apple-link backfill.
 """
 
 import datetime
+import os
 import re
 import requests
 import xml.etree.ElementTree as ET
@@ -31,6 +37,19 @@ APPLE_SHOW_URL   = 'https://podcasts.apple.com/au/podcast/couch-lobsters/id16814
 def js_escape(s):
     """Escape a string for embedding inside a double-quoted JS string literal."""
     return s.replace('\\', '\\\\').replace('"', '\\"')
+
+
+def js_unescape(s):
+    """Inverse of js_escape()."""
+    return re.sub(r'\\(.)', r'\1', s)
+
+
+def set_output(name, value):
+    """Expose a step output to later workflow steps (no-op when run locally)."""
+    path = os.environ.get('GITHUB_OUTPUT')
+    if path:
+        with open(path, 'a') as f:
+            f.write(f'{name}={value}\n')
 
 
 def norm_title(t):
@@ -158,11 +177,35 @@ def format_entry(ep, apple_by_date, apple_by_title):
     )
 
 
+def backfill_apple_urls(content, apple_by_date, apple_by_title):
+    """Swap the Apple show-URL stopgap for per-episode links that have since
+    appeared in the iTunes index. Returns (content, number_filled)."""
+    stopgap = f'appleUrl: "{APPLE_SHOW_URL}"'
+    lines   = content.split('\n')
+    title = date = None
+    filled = 0
+    for i, line in enumerate(lines):
+        if line.strip() == '{':
+            title = date = None
+        m = re.match(r'\s*title:\s*"((?:[^"\\]|\\.)*)"', line)
+        if m:
+            title = js_unescape(m.group(1))
+        m = re.match(r'\s*date:\s*"([^"]*)"', line)
+        if m:
+            date = m.group(1)
+        if stopgap in line:
+            url = apple_by_date.get(date) or apple_by_title.get(norm_title(title or ''))
+            if url:
+                lines[i] = line.replace(APPLE_SHOW_URL, js_escape(url))
+                filled += 1
+    return '\n'.join(lines), filled
+
+
 def update_sitemap_lastmod(today):
     """Refresh <lastmod> for pages whose content changes when episodes land."""
     with open(SITEMAP_FILE) as f:
         xml = f.read()
-    for page in ('https://couchlobsters.com/', 'https://couchlobsters.com/episodes.html'):
+    for page in ('https://couchlobsters.com/', 'https://couchlobsters.com/episodes'):
         xml = re.sub(
             rf'(<loc>{re.escape(page)}</loc>\s*<lastmod>)\d{{4}}-\d{{2}}-\d{{2}}(</lastmod>)',
             rf'\g<1>{today}\g<2>',
@@ -182,30 +225,39 @@ def main():
         reverse=True   # newest first → prepend in correct order
     )
 
-    if not new_eps:
-        print('No new episodes found.')
-        return
-
-    nums = [ep['num'] for ep in new_eps]
-    print(f'New episode(s) detected: {nums}')
-
-    apple_by_date, apple_by_title = fetch_apple_urls()
+    set_output('new_episodes', len(new_eps))
 
     with open(DATA_FILE) as f:
         content = f.read()
+    stopgaps = content.count(f'appleUrl: "{APPLE_SHOW_URL}"')
 
-    marker  = 'const EPISODES = ['
-    pos     = content.index(marker) + len(marker)
-    entries = ',\n'.join(format_entry(ep, apple_by_date, apple_by_title) for ep in new_eps)
-    content = content[:pos] + '\n' + entries + ',\n' + content[pos:]
+    if not new_eps and not stopgaps:
+        print('No new episodes found.')
+        return
+
+    apple_by_date, apple_by_title = fetch_apple_urls()
+
+    if new_eps:
+        print(f'New episode(s) detected: {[ep["num"] for ep in new_eps]}')
+        marker  = 'const EPISODES = ['
+        pos     = content.index(marker) + len(marker)
+        entries = ',\n'.join(format_entry(ep, apple_by_date, apple_by_title) for ep in new_eps)
+        content = content[:pos] + '\n' + entries + ',\n' + content[pos:]
+
+    content, filled = backfill_apple_urls(content, apple_by_date, apple_by_title)
 
     with open(DATA_FILE, 'w') as f:
         f.write(content)
 
-    update_sitemap_lastmod(datetime.date.today().isoformat())
-
-    print(f'✓ Added {len(new_eps)} episode(s) to {DATA_FILE}; sitemap lastmod refreshed.')
-    print('  ⚠ Spotify links default to the show URL — paste per-episode links when available.')
+    if new_eps:
+        update_sitemap_lastmod(datetime.date.today().isoformat())
+        print(f'✓ Added {len(new_eps)} episode(s) to {DATA_FILE}; sitemap lastmod refreshed.')
+        print('  ⚠ Spotify links default to the show URL — paste per-episode links when available.')
+    if filled:
+        print(f'✓ Backfilled {filled} per-episode Apple Podcasts link(s).')
+    remaining = content.count(f'appleUrl: "{APPLE_SHOW_URL}"')
+    if remaining:
+        print(f'  ⚠ {remaining} episode(s) still on the Apple show URL — will retry next run.')
 
 
 if __name__ == '__main__':

@@ -7,6 +7,10 @@ on:
   push:
   workflow_dispatch:
 
+# Read-only token: this workflow only checks files, it never writes.
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest

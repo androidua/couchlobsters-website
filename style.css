@@ -11,7 +11,7 @@
   --border: rgba(255,255,255,0.07);
   --text: #f0ece4;
   --text-muted: #888;
-  --text-dim: #555;
+  --text-dim: #858585;    /* 4.6:1 on --card — WCAG AA for small text */
   --accent: #e8c96d;       /* warm gold */
   --accent2: #c94b3a;      /* deep red */
   --accent-soft: rgba(232,201,109,0.12);
@@ -1329,3 +1329,27 @@ a { color: inherit; text-decoration: none; }
    and year pill group participate directly in the parent flex layout. */
 .watch-filter-year-wrapper { display: none; }
 .watch-filter-year-wrapper.is-visible { display: contents; }
+
+
+/* ============================================
+   404 PAGE
+   ============================================ */
+
+.not-found {
+  min-height: 60vh;
+  border-bottom: none;
+}
+
+.not-found-text {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 16px 0 24px;
+}
+
+.not-found-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+}

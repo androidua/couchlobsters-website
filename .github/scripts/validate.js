@@ -92,8 +92,30 @@ for (const page of ['index.html', 'episodes.html', 'watching.html', 'about.html'
   for (const tag of ['rel="canonical"', 'property="og:image"', 'name="twitter:card"']) {
     if (!html.includes(tag)) fail(`${page}: missing ${tag}`);
   }
+  // Cloudflare Pages 308-redirects /page.html → /page, so a .html canonical
+  // would point search engines at a redirect instead of the real URL.
+  if (/(rel="canonical" href|property="og:url" content)="https:\/\/couchlobsters\.com\/[^"]*\.html"/.test(html)) {
+    fail(`${page}: canonical/og:url must use the extensionless URL (no .html)`);
+  }
+  if (!/<main[\s>]/.test(html)) fail(`${page}: missing <main> landmark`);
 }
 console.log('  ✓ HTML invariants hold on all 4 pages');
+
+// ── 404.html ──────────────────────────────────────────────────────────────────
+// Its presence switches Cloudflare Pages from SPA fallback (every unknown URL
+// → 200 + homepage) to real 404s. It can be served at any depth, so relative
+// asset paths would break.
+if (!fs.existsSync(path.join(root, '404.html'))) {
+  fail('404.html is missing (unknown URLs would return 200 + homepage)');
+} else {
+  const html = read('404.html');
+  if (!/name="robots" content="noindex"/.test(html)) fail('404.html: missing <meta name="robots" content="noindex">');
+  if (html.includes('rel="canonical"')) fail('404.html: must not declare a canonical URL');
+  if (/(?:src|href)="(?!https?:|\/|#|mailto:)[^"]/.test(html)) fail('404.html: use root-absolute paths ("/style.css"), not relative ones');
+  if (/rel="noopener"/.test(html)) fail('404.html: external link missing rel="noopener noreferrer"');
+  if (/\bonerror\s*=/.test(html)) fail('404.html: inline onerror handler (blocked by CSP script-src)');
+  console.log('  ✓ 404.html: noindex, root-absolute paths');
+}
 
 // ── sitemap.xml ───────────────────────────────────────────────────────────────
 {
@@ -102,6 +124,7 @@ console.log('  ✓ HTML invariants hold on all 4 pages');
   const mods = [...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m => m[1]);
   if (locs.length < 4) fail(`sitemap.xml: expected 4+ <loc> entries, found ${locs.length}`);
   mods.forEach(m => { if (!/^\d{4}-\d{2}-\d{2}$/.test(m)) fail(`sitemap.xml: bad <lastmod> "${m}"`); });
+  locs.forEach(l => { if (l.endsWith('.html')) fail(`sitemap.xml: "${l}" redirects — list the extensionless URL`); });
   console.log(`  ✓ sitemap.xml: ${locs.length} URLs, lastmod dates well-formed`);
 }
 

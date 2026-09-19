@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page Not Found — Couch Lobsters</title>
+  <meta name="description" content="This page doesn't exist. Head back to Couch Lobsters, the film & series podcast by Jess & Dima.">
+  <!-- Cloudflare Pages serves this file with a 404 status for any unknown URL.
+       noindex + no canonical/OG: error pages must never be indexed or shared.
+       All paths are root-absolute because this page can be served at any depth. -->
+  <meta name="robots" content="noindex">
+
+  <!-- RSS Feed -->
+  <link rel="alternate" type="application/rss+xml" title="Couch Lobsters Podcast" href="https://couch-lobsters.lepodcast.fr/rss">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" type="image/jpeg" href="/favicon.jpg">
+  <link rel="apple-touch-icon" href="/favicon.jpg">
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a href="/index.html" class="nav-logo">
+      <img src="/logo.jpg" alt="Couch Lobsters" class="nav-logo-img" width="640" height="640">
+      <span class="nav-logo-text">Couch Lobsters</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="/index.html">Home</a></li>
+      <li><a href="/episodes.html">Episodes</a></li>
+      <li><a href="/watching.html">Watching</a></li>
+      <li><a href="/about.html">About</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- PAGE HERO -->
+    <section class="page-hero not-found">
+      <div class="container">
+        <p class="hero-label">Error 404</p>
+        <h1 class="page-title">Scene <em>Missing</em></h1>
+        <p class="not-found-text">
+          This page ended up on the cutting room floor. It may have moved, or the
+          link was mistyped. Unlike our episodes, there are no spoilers here.
+        </p>
+        <div class="not-found-links">
+          <a href="/index.html" class="link-arrow">Back to home →</a>
+          <a href="/episodes.html" class="link-arrow">Browse all episodes →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <img src="/logo.jpg" alt="Couch Lobsters" class="footer-logo" width="640" height="640" loading="lazy">
+          <p>The film &amp; series podcast made by<br>amateurs for cinema enthusiasts.</p>
+        </div>
+        <div class="footer-links">
+          <nav>
+            <a href="/index.html">Home</a>
+            <a href="/episodes.html">Episodes</a>
+            <a href="/watching.html">Watching</a>
+            <a href="/about.html">About</a>
+          </nav>
+          <nav>
+            <a href="https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y" target="_blank" rel="noopener noreferrer">Spotify</a>
+            <a href="https://podcasts.apple.com/au/podcast/couch-lobsters/id1681472927" target="_blank" rel="noopener noreferrer">Apple Podcasts</a>
+            <a href="https://www.instagram.com/couchlobsters/" target="_blank" rel="noopener noreferrer">Instagram</a>
+          </nav>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 Jess &amp; Dima · Couch Lobsters · All rights reserved</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/main.js"></script>
+</body>
+</html>

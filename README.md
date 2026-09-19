@@ -1,6 +1,6 @@
 # Couch Lobsters — Podcast Website
 
-![Version](https://img.shields.io/badge/version-1.4.1-e8c96d) ![Deployed on Cloudflare Pages](https://img.shields.io/badge/hosted-Cloudflare%20Pages-orange)
+![Version](https://img.shields.io/badge/version-1.4.2-e8c96d) ![Deployed on Cloudflare Pages](https://img.shields.io/badge/hosted-Cloudflare%20Pages-orange)
 
 The official website for **Couch Lobsters**, a film & TV series podcast hosted by Jess & Dima.
 
@@ -31,7 +31,9 @@ Each episode, Jess & Dima assign each other a film or TV series to watch — opi
 - Hosted on [Cloudflare Pages](https://pages.cloudflare.com/) — auto-deploys on push to `main`
 - Episode data driven from a single JS array in `episodes-data.js`
 - Episodes auto-synced daily from the podcast RSS feed via GitHub Actions
-  (Apple Podcasts links filled from the iTunes API; a follow-up issue tracks manual steps)
+  (Apple Podcasts links filled from the iTunes API and retried until Apple indexes them;
+  a follow-up issue tracks manual steps)
+- Sync workflows keep themselves enabled (GitHub disables idle cron workflows after 60 days)
 - Watching picks managed in Google Sheets, synced every 6 hours to `watching-data.js`
 - CI validation on every push — data shape, URL safety, and HTML invariants
 - Security headers + CSP via Cloudflare Pages `_headers` (no `unsafe-inline`)
@@ -43,6 +45,7 @@ Each episode, Jess & Dima assign each other a film or TV series to watch — opi
 ├── episodes.html     — All episodes grid
 ├── watching.html     — What We're Watching (filterable grid)
 ├── about.html        — About the show and hosts
+├── 404.html          — Not-found page (real 404 status; noindex)
 ├── style.css         — Dark cinematic theme, gold accent #e8c96d
 ├── episodes-data.js  — Episode data array + UPCOMING_EPISODES teaser config
 ├── watching-data.js  — Watching picks (auto-synced from Google Sheets)

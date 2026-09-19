@@ -25,6 +25,7 @@ couchlobsters-website/
 ├── episodes.html       ← All episodes page (full grid of all episodes)
 ├── watching.html       ← What We're Watching page (filterable grid: status × person × year)
 ├── about.html          ← About page (show description + host bios)
+├── 404.html            ← Not-found page — its presence makes Cloudflare return real 404s (root-absolute paths, noindex)
 ├── style.css           ← All styles (dark cinematic theme, gold accent #e8c96d)
 ├── episodes-data.js    ← Episode data array + UPCOMING_EPISODES teaser config (data only — no functions)
 ├── watching-data.js    ← Watching picks — auto-generated from Google Sheets (do not edit manually)
@@ -33,12 +34,12 @@ couchlobsters-website/
 ├── favicon.jpg         ← Self-hosted podcast logo (300×300 JPEG) — used as <link rel="icon"> on all pages
 ├── favicon.ico         ← ICO binary (16×16 + 64×64 PNG) — required for Safari's /favicon.ico domain lookup
 ├── robots.txt          ← Allow all + sitemap pointer
-├── sitemap.xml         ← All 4 pages with <lastmod> (episode sync auto-refreshes / and /episodes.html)
+├── sitemap.xml         ← All 4 pages (extensionless URLs) with <lastmod> (episode sync auto-refreshes / and /episodes)
 ├── _headers            ← Cloudflare Pages security headers (CSP, X-Frame-Options, etc.)
 ├── .github/workflows/sync-watching.yml  ← 6-hourly GitHub Action: Google Sheets CSV → watching-data.js
 ├── .github/workflows/sync-episodes.yml  ← Daily GitHub Action: RSS → episodes-data.js + follow-up issue
 ├── .github/workflows/validate.yml       ← CI guardrail: validates data files + HTML invariants on every push
-├── .github/scripts/sync_episodes.py     ← RSS parser (fills Apple links via iTunes API, updates sitemap)
+├── .github/scripts/sync_episodes.py     ← RSS parser (fills + retries Apple links via iTunes API, updates sitemap)
 ├── .github/scripts/validate.js          ← Validation script shared by CI and both sync workflows
 └── CLAUDE.md           ← This file
 ```
@@ -55,7 +56,13 @@ couchlobsters-website/
 - **Episodes auto-sync daily.** `.github/workflows/sync-episodes.yml` fetches the RSS feed, prepends new episodes
   to `EPISODES`, fills per-episode Apple links via the iTunes Lookup API, refreshes sitemap `lastmod`, and opens
   a GitHub issue listing the remaining manual steps (Spotify per-episode link, teaser update). Spotify episode
-  URLs are NOT available via any unauthenticated API — new episodes get the show URL until pasted manually.
+  URLs are NOT available via any unauthenticated API — new episodes get the show URL until pasted manually
+  (for the *latest* episode only, `open.spotify.com/embed/show/<id>` exposes its `spotify:episode:` ID).
+  If Apple hasn't indexed an episode yet, it keeps the Apple show URL and every later run retries the lookup.
+- **Scheduled workflows keep themselves alive.** GitHub disables cron workflows in public repos after 60 days
+  without a push (this happened 2026-09-07 and ep 28 was missed). Each sync's last step calls
+  `PUT /actions/workflows/<file>/enable` for both syncs (`actions: write`) to reset that clock — no dummy commits.
+  Check state with `gh workflow list --all`; re-enable with `gh workflow enable <name>`.
 - **Episode artwork** is hotlinked directly from the podcast RSS feed CDN (podcloud.fr).
 - **What We're Watching** is a filterable page (`watching.html`) showing picks by Jess & Dima.
   Data lives in `watching-data.js` (auto-generated — do not edit manually).
@@ -98,7 +105,7 @@ couchlobsters-website/
 - **Format:** Each episode, they assign each other a film or TV series to watch.
   Opinions are kept secret until recording day. Full spoilers throughout.
 - **Tagline:** "The film & series podcast made by amateurs for cinema enthusiasts."
-- **Episodes:** 27 published (as of July 2026), released roughly every 4–8 weeks — live count is always `EPISODES.length`
+- **Episodes:** 28 published (as of September 2026), released roughly every 4–8 weeks — live count is always `EPISODES.length`
 - **Based in:** Australia
 
 ### Platform Links
@@ -207,7 +214,7 @@ Semantic versioning — bump in README badge + git tag in same commit:
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-Current version: **v1.4.1**
+Current version: **v1.4.2**
 
 ### Pre-commit README checklist (minor and major bumps)
 
@@ -235,7 +242,10 @@ Every page must maintain all of the following. Never add a page without them.
 ### Required per-page tags
 - `<title>` — unique, descriptive, under ~60 characters
 - `<meta name="description">` — unique, 140–160 characters
-- `<link rel="canonical">` — full absolute URL
+- `<link rel="canonical">` — full absolute **extensionless** URL (`https://couchlobsters.com/episodes`, not
+  `episodes.html` — Cloudflare Pages 308-redirects `.html` URLs, and a canonical must not redirect).
+  Same for `og:url`, JSON-LD URLs and sitemap `<loc>`s; validate.js enforces it. Relative nav links keep
+  `.html` so the local `python3 -m http.server` preview still works.
 - `<link rel="alternate" type="application/rss+xml">` — podcast RSS autodiscovery
 
 ### Open Graph (all required)
@@ -271,6 +281,11 @@ the large card format expects 2:1 landscape art and would crop it badly.
 ### sitemap.xml
 All public pages must be listed with `<lastmod>` dates. Update `lastmod` whenever content on a page changes significantly. `watching.html` uses `changefreq="weekly"` (auto-synced from Sheets).
 
+### 404 page
+`404.html` is the one exception to the per-page tags above: `noindex`, no canonical/OG/sitemap entry, and
+root-absolute asset paths (`/style.css`) because Cloudflare serves it at any depth. Deleting it would switch
+Pages back to SPA mode (every unknown URL → 200 + homepage).
+
 ### Links
 All external links must use `target="_blank" rel="noopener noreferrer"` — both attributes are required.
 
@@ -297,7 +312,8 @@ Security headers live in `_headers` (Cloudflare Pages format). Keep all of these
 
 ### JS security practices (in `main.js`)
 - All data inserted via `innerHTML` must pass through `escapeHtml()` — prevents XSS
-- All URLs used in `href`/`src` attributes must pass through `safeUrl()` — prevents `javascript:` injection
+- All URLs used in `href`/`src` attributes must pass through `safeUrl()` — prevents `javascript:` injection —
+  and then `escapeHtml()` (`escapeHtml(safeUrl(url))`) so a stray quote can't break out of the attribute
 - These two helpers must remain in place whenever new card types or data sources are added
 - **Never use `onerror="..."` inline event attributes** — treated as `'unsafe-inline'` by CSP `script-src`; blocked by the site's own headers
 - After every `innerHTML` assignment on a container with images, call `attachImageFallbacks(container)`

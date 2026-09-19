@@ -14,31 +14,31 @@
 //   expectedDate: optional free-form string e.g. "July 2026" — or null
 const UPCOMING_EPISODES = [
   {
-    films: ["Argo (2012)", "Brotherhood of the Wolf (2001)"],
-    artworks: [
-      "https://media.themoviedb.org/t/p/w500/m5gPWFZFIp4UJFABgWyLkbXv8GX.jpg",
-      "https://media.themoviedb.org/t/p/w500/Ahd4F7azhjsxgXYjVyFmVzJu9LB.jpg"
-    ],
-    status: "recorded",
-    label: "Next Episode",
-    teaser: null,
-    expectedDate: null
-  },
-  {
     films: ["The Studio (2025)", "A Real Pain (2024)"],
     artworks: [
       "https://media.themoviedb.org/t/p/w500/2c6ofLTa5CRfeQjVA1bWiYBdxQN.jpg",
       "https://media.themoviedb.org/t/p/w500/67xRIXm5TxXRT4nV2V4AEJ9yq2d.jpg"
     ],
     status: "scheduled",
-    label: "Up Next",
+    label: "Next Episode",
     teaser: null,
-    expectedDate: "Recording 11 July"
+    expectedDate: null
   }
 ];
 // ─────────────────────────────────────────────────────────────────────────────
 
 const EPISODES = [
+  {
+    num: 28,
+    title: "Le Pacte des Loups (2001) VS Argo (2012)",
+    date: "2026-09-12",
+    duration: "1h 48m",
+    artwork: "https://uploads.podcloud.fr/uploads/covers/e8/86/e886eca9eb8ce193768d98ea57929c053eae4141.jpg",
+    spotifyUrl: "https://open.spotify.com/episode/1DL1p3AY30wqym5DZuLex1",
+    appleUrl: "https://podcasts.apple.com/au/podcast/le-pacte-des-loups-2001-vs-argo-2012/id1681472927?i=1000789187741",
+    films: ["Le Pacte des Loups (2001)", "Argo (2012)"]
+  },
+
   {
     num: 27,
     title: "Goodbye Lenin (2003) VS Highlander (1986)",

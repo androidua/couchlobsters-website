@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write   # commit and push episodes-data.js + sitemap.xml
   issues: write     # open the manual-follow-ups issue for new episodes
+  actions: write    # keepalive: re-enable the scheduled workflows (see last step)
 
 # Coalesce overlapping runs so two syncs never race on the same push.
 concurrency:
@@ -38,22 +39,30 @@ jobs:
         run: pip install requests
 
       - name: Fetch RSS and update episode data
+        id: sync
         run: python .github/scripts/sync_episodes.py
 
       - name: Validate before committing
         run: node .github/scripts/validate.js
 
-      - name: Commit and push if new episodes were added
+      - name: Commit and push if episode data changed
         id: commit
+        env:
+          NEW_EPISODES: ${{ steps.sync.outputs.new_episodes }}
         run: |
           if git diff --quiet episodes-data.js sitemap.xml; then
             echo "No changes — nothing to commit."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
+            if [ "$NEW_EPISODES" != "0" ]; then
+              msg="chore: auto-sync new episode(s) from RSS feed"
+            else
+              msg="chore: backfill Apple Podcasts episode link(s)"
+            fi
             git config user.name  "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
             git add episodes-data.js sitemap.xml
-            git commit -m "chore: auto-sync new episode(s) from RSS feed"
+            git commit -m "$msg"
             git pull --rebase origin main
             git push
             echo "pushed=true" >> "$GITHUB_OUTPUT"
@@ -61,7 +70,7 @@ jobs:
           fi
 
       - name: Open follow-up issue for the new episode(s)
-        if: steps.commit.outputs.pushed == 'true'
+        if: steps.commit.outputs.pushed == 'true' && steps.sync.outputs.new_episodes != '0'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -71,7 +80,8 @@ jobs:
           The daily RSS sync just added new episode(s) to episodes-data.js.
 
           Automated already: episode entry, Apple Podcasts per-episode link
-          (via iTunes API), sitemap lastmod dates.
+          (via iTunes API — retried daily if Apple hasn't indexed it yet),
+          sitemap lastmod dates.
 
           Still manual:
           - [ ] Replace the Spotify show-URL stopgap with the per-episode link
@@ -82,3 +92,18 @@ jobs:
           Close this issue once both are done and pushed.
           EOF
           )"
+
+      # GitHub disables cron workflows in public repos after 60 days without a
+      # push — and these syncs only commit when data changes, so quiet months
+      # between episodes switched them off on 2026-09-07. Re-enabling via the
+      # API on every run resets that clock without dummy commits (which would
+      # trigger a Cloudflare deploy). Both syncs keep each other alive.
+      - name: Keep scheduled workflows enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in sync-episodes.yml sync-watching.yml; do
+            gh api -X PUT "repos/${{ github.repository }}/actions/workflows/$wf/enable"
+            echo "✓ $wf enabled"
+          done
