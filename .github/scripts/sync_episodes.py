@@ -20,6 +20,7 @@ episode apart from an Apple-link backfill.
 import datetime
 import os
 import re
+import time
 import requests
 import xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
@@ -114,9 +115,39 @@ def fetch_apple_urls():
     return by_date, by_title
 
 
+# The podcast host occasionally answers with a brief server error (HTTP 5xx) or
+# drops the connection. Retrying a few times rides out those blips instead of
+# failing the whole daily run (this happened on 2026-12-11 with a one-off 500).
+RSS_ATTEMPTS = 4
+RSS_BACKOFF  = [15, 45, 90]   # seconds to wait before attempts 2, 3 and 4
+
+
+def get_rss_response():
+    """GET the RSS feed, retrying on server errors and network failures."""
+    for attempt in range(1, RSS_ATTEMPTS + 1):
+        try:
+            resp = requests.get(RSS_URL, timeout=20)
+            # 4xx means the request itself is wrong (e.g. the feed moved), so
+            # retrying won't help: let raise_for_status() fail straight away.
+            if resp.status_code < 500:
+                resp.raise_for_status()
+                return resp
+            problem = f'HTTP {resp.status_code}'
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            problem = type(exc).__name__
+
+        if attempt == RSS_ATTEMPTS:
+            raise RuntimeError(
+                f'RSS feed still failing after {RSS_ATTEMPTS} attempts '
+                f'(last error: {problem}) — the podcast host may be down.'
+            )
+        wait = RSS_BACKOFF[attempt - 1]
+        print(f'  ⚠ RSS fetch attempt {attempt} failed ({problem}); retrying in {wait}s …')
+        time.sleep(wait)
+
+
 def fetch_rss():
-    resp = requests.get(RSS_URL, timeout=20)
-    resp.raise_for_status()
+    resp = get_rss_response()
     root = ET.fromstring(resp.content)
     episodes = []
 
