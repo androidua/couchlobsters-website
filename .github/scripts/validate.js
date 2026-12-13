@@ -64,6 +64,7 @@ function finish() {
       }
       if (HTTPS(ep.artwork) && !allowedImage(ep.artwork)) fail(`${at}: artwork host is not in img-src in _headers ("${ep.artwork}")`);
       if (!Array.isArray(ep.films) || ep.films.length === 0) fail(`${at}: films missing`);
+      if ('blurb' in ep && (typeof ep.blurb !== 'string' || !ep.blurb.trim())) fail(`${at}: blurb is empty (remove the line to use the podcast host's description)`);
     });
     console.log(`  ✓ EPISODES: ${EPISODES.length} entries valid`);
   }

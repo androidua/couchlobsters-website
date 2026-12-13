@@ -20,6 +20,8 @@ proxied (orange cloud) or the rule stops firing and www returns HTTP 522 (the Pa
 **Email:** nobody sends from @couchlobsters.com, so DNS blocks it (SPF `-all`, DMARC `p=reject`). Before
 anyone starts, change SPF to `v=spf1 include:_spf.google.com ~all`, turn on DKIM in Google Admin, and only then
 relax DMARC to `p=none`, tightening it again once mail passes.  
+**Search Console:** domain property under Dima's personal Google account (verified by the DNS TXT record, so don't
+delete those). Sitemap submitted 13 Dec 2026.  
 **Uptime:** UptimeRobot checks `/episodes` every 5 minutes for the text `episode-card`.  
 **Workflow:** Edit files → run `build_pages.js` if data changed → `git push` → Cloudflare deploys in ~2 minutes
 
@@ -213,9 +215,22 @@ in `episodes-data.js`, then run `node .github/scripts/build_pages.js`. Each epis
   artwork: "https://...",           // URL from RSS feed itunes:image tag
   spotifyUrl: "https://open.spotify.com/episode/...",
   appleUrl: "https://podcasts.apple.com/au/podcast/...",
-  films: ["Film A (year)", "Film B (year)"]
+  films: ["Film A (year)", "Film B (year)"],
+  blurb: "Two or three funny sentences." // optional, see below
 }
 ```
+
+### Episode blurbs
+
+Each episode page shows the entry's optional `blurb`. Without one it shows the podcast host's description
+from `episode-notes.json`. A blurb wins even if that description is improved later.
+
+- Two to four short sentences, 35–60 words, in the hosts' voice: dry, warm, a bit silly, Australian spelling
+- Set the two films against each other and land a joke at the end. Name a film, actor or director where it
+  fits, since this is the text search engines read
+- Source: the scripts in the Couchlobsters folder on Google Drive, one folder per episode. Use facts and jokes
+  from them, but check the facts, don't invent opinions the hosts didn't give, and leave out personal stories
+- No twist spoilers: people land here from search before they have listened
 
 To find the artwork URL and episode links for a new episode, check the RSS feed:
 https://couch-lobsters.lepodcast.fr/rss
@@ -250,7 +265,7 @@ Semantic versioning — bump in README badge + git tag in same commit:
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-Current version: **v1.5.1**
+Current version: **v1.6.0**
 
 ### Pre-commit README checklist (minor and major bumps)
 
@@ -267,8 +282,8 @@ Before committing a **minor or major** version bump, always check:
 - [ ] Add host photos to About page when available
 - [ ] Episodes 9 and 27 are missing from Spotify (checked 13 Dec 2026), so both use the show URL. Episode 27's
       link worked in July. Find out why, then paste the new links
-- [ ] Write 2–3 real sentences per episode in the podcast host's description; they flow to the episode pages,
-      Spotify and Apple, and are what could rank for film names
+- [ ] Copy the blurbs from `episodes-data.js` into the podcast host's descriptions, so Spotify and Apple show
+      them too (the site already does)
 - [ ] Set the podcast's website to couchlobsters.com in the podcast host (the feed's main link is lepodcast.fr)
 
 ---

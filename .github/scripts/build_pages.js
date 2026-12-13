@@ -93,6 +93,12 @@ function slug(ep) {
   return `${ep.num}-${words}`;
 }
 
+// Shorten to a whole word, for search snippets.
+function clip(text, max) {
+  if (text.length <= max) return text;
+  return text.slice(0, max - 1).replace(/\s+\S*$/, '').replace(/[,.;:]$/, '') + '…';
+}
+
 const isEpisodeLink = url => url.includes('/episode/');
 
 // Replace what sits between <!-- build:name --> and <!-- /build:name -->.
@@ -286,13 +292,15 @@ function pageShell() {
   };
 }
 
+// The text is our own blurb if there is one, else the podcast host's description.
 function episodePage(ep, newer, older, note, shell) {
   const url = `${SITE}/episodes/${slug(ep)}`;
   const title = escapeHtml(ep.title);
   const films = ep.films.join(' and ');
   const pageTitle = `${title} — Couch Lobsters`;
-  const description = escapeHtml(
-    `Episode ${ep.num} of Couch Lobsters: Jess & Dima discuss ${films}, with opinions kept secret until recording day. Full spoilers, ${ep.duration}.`);
+  const text = ep.blurb || note || `Join Jess & Dima as they discuss ${films}.`;
+  const description = escapeHtml(clip(`Couch Lobsters podcast, episode ${ep.num}: ${films}. ${text.replace(/\s+/g, ' ')}`, 160));
+  const shareText = escapeHtml(text.replace(/\s+/g, ' '));
   const image = escapeHtml(safeUrl(artworkSize(ep.artwork, 'big')));
 
   const graph = jsonLd({
@@ -307,7 +315,7 @@ function episodePage(ep, newer, older, note, shell) {
         datePublished: ep.date,
         timeRequired: isoDuration(ep.duration),
         image: artworkSize(ep.artwork, 'big'),
-        description: note || `Jess & Dima discuss ${films}.`,
+        description: text,
         about: ep.films.map(f => ({ '@type': 'CreativeWork', name: f.replace(/\s*\([^)]*\)$/, '') })),
         sameAs: [ep.spotifyUrl, ep.appleUrl].filter(u => isEpisodeLink(u) || /[?&]i=\d+/.test(u)),
         partOfSeries: { '@type': 'PodcastSeries', '@id': `${SITE}/#podcast`, name: 'Couch Lobsters', url: `${SITE}/` },
@@ -323,7 +331,7 @@ function episodePage(ep, newer, older, note, shell) {
     ],
   });
 
-  const paragraphs = (note || `Join Jess & Dima as they discuss ${films}.`)
+  const paragraphs = text
     .split('\n\n').map(p => `\n          <p>${escapeHtml(p)}</p>`).join('');
   const heading = title.replace(' VS ', ' <em>VS</em> ');
   // Without a per-episode link the button opens the show, so say so.
@@ -347,7 +355,7 @@ function episodePage(ep, newer, older, note, shell) {
   <meta property="og:locale" content="en_AU">
   <meta property="og:url" content="${url}">
   <meta property="og:title" content="${pageTitle}">
-  <meta property="og:description" content="${description}">
+  <meta property="og:description" content="${shareText}">
   <meta property="og:image" content="${image}">
   <meta property="og:image:width" content="1024">
   <meta property="og:image:height" content="1024">
@@ -356,7 +364,7 @@ function episodePage(ep, newer, older, note, shell) {
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="${pageTitle}">
-  <meta name="twitter:description" content="${description}">
+  <meta name="twitter:description" content="${shareText}">
   <meta name="twitter:image" content="${image}">
 
   <!-- RSS Feed -->

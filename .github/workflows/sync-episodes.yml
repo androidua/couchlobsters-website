@@ -94,6 +94,8 @@ jobs:
                 (not available via any unauthenticated API)
           - [ ] Update UPCOMING_EPISODES in episodes-data.js (remove the
                 now-published entry / add the next one)
+          - [ ] Add a short, funny blurb to the new entry (see "Episode blurbs"
+                in CLAUDE.md), or leave it out to use the podcast description
           - [ ] Run `node .github/scripts/build_pages.js` before committing
 
           Close this issue once both are done and pushed.
