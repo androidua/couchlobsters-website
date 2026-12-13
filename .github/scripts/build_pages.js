@@ -112,14 +112,15 @@ const EXTERNAL = 'target="_blank" rel="noopener noreferrer"';
 
 // ── Cards ─────────────────────────────────────────────────────────────────────
 
-// `h` is the heading level that fits the page outline (h2 or h3).
-function episodeCard(ep, h) {
+// `h` is the heading level that fits the page outline (h2 or h3). `first` marks
+// a card that is on screen straight away, so its cover shouldn't wait.
+function episodeCard(ep, h, first = false) {
   const title = escapeHtml(ep.title);
   const href = `/episodes/${slug(ep)}`;
   return `
         <article class="episode-card">
           <a href="${href}" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
-            <img class="episode-card-artwork" src="${escapeHtml(safeUrl(artworkSize(ep.artwork, 'medium')))}" alt="" width="512" height="512" loading="lazy" data-fallback="${ARTWORK_FALLBACK}">
+            <img class="episode-card-artwork" src="${escapeHtml(safeUrl(artworkSize(ep.artwork, 'medium')))}" alt="" width="512" height="512" ${first ? 'fetchpriority="high"' : 'loading="lazy"'} data-fallback="${ARTWORK_FALLBACK}">
           </a>
           <div class="episode-card-body">
             <div class="episode-card-meta">
@@ -461,7 +462,7 @@ function build() {
   let episodes = read('episodes.html');
   episodes = fill(episodes, 'jsonld', `\n  ${episodeListJsonLd(EPISODES)}\n  `);
   episodes = fill(episodes, 'count', `${EPISODES.length} episodes`);
-  episodes = fill(episodes, 'episodes', EPISODES.map(ep => episodeCard(ep, 'h2')).join('') + '\n        ');
+  episodes = fill(episodes, 'episodes', EPISODES.map((ep, i) => episodeCard(ep, 'h2', i === 0)).join('') + '\n        ');
   outputs.set('episodes.html', episodes);
 
   let watching = read('watching.html');

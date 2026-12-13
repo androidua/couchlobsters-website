@@ -43,6 +43,7 @@
   --text-dim: #858585;    /* 4.6:1 on --card — WCAG AA for small text */
   --accent: #e8c96d;       /* warm gold */
   --accent2: #c94b3a;      /* deep red */
+  --accent2-text: #de6a58; /* lighter red for small text — WCAG AA on dark */
   --accent-soft: rgba(232,201,109,0.12);
   --font-display: 'Bebas Neue', 'Impact', sans-serif;
   --font-serif: 'Playfair Display', Georgia, serif;
@@ -276,7 +277,7 @@ a { color: inherit; text-decoration: none; }
 .hero-warning {
   display: inline-block;
   font-size: 13px;
-  color: var(--accent2);
+  color: var(--accent2-text);
   background: rgba(201,75,58,0.1);
   border: 1px solid rgba(201,75,58,0.25);
   padding: 6px 14px;
@@ -1208,7 +1209,7 @@ a { color: inherit; text-decoration: none; }
 .watch-status--want {
   background: rgba(201, 75, 58, 0.1);
   border: 1px solid rgba(201, 75, 58, 0.25);
-  color: var(--accent2);
+  color: var(--accent2-text);
 }
 
 /* Title */
