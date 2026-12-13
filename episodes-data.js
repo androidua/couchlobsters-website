@@ -1,6 +1,7 @@
 // All Couch Lobsters episodes — sourced from RSS feed
 // Episodes listed newest first (add new episodes to the TOP of this array)
 // Episode numbers match the itunes:episode tags in the RSS feed
+// After editing, rebuild the pages: node .github/scripts/build_pages.js
 
 // ── Upcoming Episodes ─────────────────────────────────────────────────────────
 // Rendered as teaser cards in the "Next Episode" homepage section, in array
@@ -57,7 +58,7 @@ const EPISODES = [
     date: "2026-06-07",
     duration: "1h 24m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/5e/21/5e21806a851e3157cb3e487d70fd797eb16e9fb0.jpg",
-    spotifyUrl: "https://open.spotify.com/episode/1lqf6oGzHW77nqtWv6zUK3",
+    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
     appleUrl: "https://podcasts.apple.com/au/podcast/goodbye-lenin-2003-vs-highlander-1986/id1681472927?i=1000771541437",
     films: ["Goodbye Lenin (2003)", "Highlander (1986)"]
   },
@@ -68,7 +69,7 @@ const EPISODES = [
     date: "2026-03-08",
     duration: "1h 47m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/ca/0f/ca0f7df1c26c36f2b2b366a62ee1226c03c7333e.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/64f0Kwdf4gXJiuls2Z8q2E",
     appleUrl: "https://podcasts.apple.com/au/podcast/the-big-lebowski-1998-vs-conclave-2024/id1681472927?i=1000753872205",
     films: ["The Big Lebowski (1998)", "Conclave (2024)"]
   },
@@ -199,7 +200,7 @@ const EPISODES = [
     date: "2024-05-25",
     duration: "1h 39m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/fd/6c/fd6cd3b5f5f8f9a30cb9c3d3369d553a5226dbf7.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/1nhUgMHIivs9e1mtZDLrnX",
     appleUrl: "https://podcasts.apple.com/au/podcast/princess-mononoke-1997-vs-identity-2003/id1681472927?i=1000656740775",
     films: ["Princess Mononoke (1997)", "Identity (2003)"]
   },
@@ -209,7 +210,7 @@ const EPISODES = [
     date: "2024-04-07",
     duration: "1h 51m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/50/cf/50cf14514fb135017d8af60e45c33075ba6921de.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/1WRkeqYL7sBsBhmhT9xYlP",
     appleUrl: "https://podcasts.apple.com/au/podcast/the-fast-and-the-furious-2001-vs-willy/id1681472927?i=1000651676545",
     films: ["The Fast and the Furious (2001)", "Willy Wonka and the Chocolate Factory (1971)"]
   },
@@ -219,7 +220,7 @@ const EPISODES = [
     date: "2024-03-10",
     duration: "2h 00m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/a3/24/a3248a1ec4f5f3523de34f9399f8acb4b2fc2728.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/2saMvdq8LT9XQHP6zXNuPV",
     appleUrl: "https://podcasts.apple.com/au/podcast/layer-cake-2004-vs-fargo-s05-2023/id1681472927?i=1000648657475",
     films: ["Layer Cake (2004)", "Fargo S05 (2023)"]
   },
@@ -229,7 +230,7 @@ const EPISODES = [
     date: "2024-01-22",
     duration: "1h 48m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/44/74/4474f6eccbfe12899483ea54cef5f36d63538cdd.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/4WntELJzwuGEl3Cj5Hl8xe",
     appleUrl: "https://podcasts.apple.com/au/podcast/bruce-almighty-2003-vs-what-we-do-in-the-shadows-2014/id1681472927?i=1000642481949",
     films: ["Bruce Almighty (2003)", "What We Do in the Shadows (2014)"]
   },
@@ -249,7 +250,7 @@ const EPISODES = [
     date: "2023-11-19",
     duration: "2h 10m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/73/0d/730d64ed7aa6b640ad255c3c55f6f9eb14a7abdd.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/58U2evIOGEshlaA3tAtDzS",
     appleUrl: "https://podcasts.apple.com/au/podcast/arrival-2016-vs-babylon-2022/id1681472927?i=1000635330753",
     films: ["Arrival (2016)", "Babylon (2022)"]
   },
@@ -259,7 +260,7 @@ const EPISODES = [
     date: "2023-10-08",
     duration: "1h 34m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/a6/cc/a6cc440c4168845ec901e8ae5a7830007c075bfa.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/1dYOABJgpZs2VHcyvkcJSw",
     appleUrl: "https://podcasts.apple.com/au/podcast/ballers-2015-vs-you-dont-mess-with-the-zohan-2008/id1681472927?i=1000630591515",
     films: ["Ballers (2015)", "You Don't Mess With The Zohan (2008)"]
   },
@@ -269,7 +270,7 @@ const EPISODES = [
     date: "2023-09-17",
     duration: "1h 44m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/c9/94/c994febdf27337807edb18aa07dfea3c618af460.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/7KRh7Epl5nfPtYEfdZY3EZ",
     appleUrl: "https://podcasts.apple.com/au/podcast/solar-opposites-2020-vs-the-matrix-1999/id1681472927?i=1000628152982",
     films: ["Solar Opposites (2020)", "The Matrix (1999)"]
   },
@@ -279,7 +280,7 @@ const EPISODES = [
     date: "2023-08-27",
     duration: "2h 02m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/52/ad/52ad5254a0351cf2d4d18e2178d449a6a969e168.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/3SMXeApcTwhEMueecEloSl",
     appleUrl: "https://podcasts.apple.com/au/podcast/silo-2023-vs-midsommar-2019/id1681472927?i=1000625846033",
     films: ["Silo (2023)", "Midsommar (2019)"]
   },
@@ -289,7 +290,7 @@ const EPISODES = [
     date: "2023-07-09",
     duration: "1h 55m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/78/0d/780d8f7a6424f3a7932c6521ffbedef6e20564ae.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/485FIieJ3u0rYv8WMxozbk",
     appleUrl: "https://podcasts.apple.com/au/podcast/bloodsport-1988-vs-barbarian-2022/id1681472927?i=1000620357732",
     films: ["Bloodsport (1988)", "Barbarian (2022)"]
   },
@@ -299,7 +300,7 @@ const EPISODES = [
     date: "2023-06-11",
     duration: "1h 50m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/9f/ea/9fea160964a59c2b2f191a244c343fdb7cb708eb.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/5k2od1NUS9DHHrSceriyoa",
     appleUrl: "https://podcasts.apple.com/au/podcast/tucker-and-dale-vs-evil-2010-vs-beef-2023/id1681472927?i=1000616541432",
     films: ["Tucker and Dale vs Evil (2010)", "BEEF (2023)"]
   },
@@ -309,7 +310,7 @@ const EPISODES = [
     date: "2023-04-23",
     duration: "2h 07m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/eb/f7/ebf7a5b1513ae5b7101b2da0e638fc7b92e831c4.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/6JVgc3xWVHnggVp0ca00eI",
     appleUrl: "https://podcasts.apple.com/au/podcast/the-meg-2018-vs-the-faculty-1998/id1681472927?i=1000610275917",
     films: ["The Meg (2018)", "The Faculty (1998)"]
   },
@@ -319,7 +320,7 @@ const EPISODES = [
     date: "2023-04-09",
     duration: "1h 41m",
     artwork: "https://uploads.podcloud.fr/uploads/covers/32/45/32456380848aed5dffdf6dc9d5b64fe62f798b4b.jpg",
-    spotifyUrl: "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+    spotifyUrl: "https://open.spotify.com/episode/0TkYmr6lfzK5SFZI6CXuTT",
     appleUrl: "https://podcasts.apple.com/au/podcast/the-glory-2023-vs-i-saw-the-devil-2010/id1681472927?i=1000608071034",
     films: ["The Glory (2023)", "I Saw the Devil (2010)"]
   }

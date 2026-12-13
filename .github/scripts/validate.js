@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Validates site data files and HTML invariants. Exits non-zero on failure.
 // Run locally or in CI: node .github/scripts/validate.js
+//   --data   check only the two data files (used before the pages are built, so
+//            a typo is reported by name instead of crashing the build)
 // Both sync workflows run this before committing, so bad data can't reach main.
 
 const fs = require('fs');
@@ -21,7 +23,22 @@ function loadGlobals(file, names) {
   return new Function(`${src}\nreturn { ${returns} };`)();
 }
 
+// Images from any other host are blocked by our own Content-Security-Policy, so
+// the card would quietly fall back to the logo.
+const imageHosts = (/img-src ([^;]+)/.exec(read('_headers')) || ['', ''])[1].split(' ');
+const allowedImage = url => { try { return imageHosts.includes(new URL(url).origin); } catch { return false; } };
+
 const HTTPS = v => typeof v === 'string' && v.startsWith('https://');
+
+function finish() {
+  if (errors.length) {
+    console.error(`\n✗ Validation failed with ${errors.length} error(s):`);
+    errors.forEach(e => console.error('  - ' + e));
+    process.exit(1);
+  }
+  console.log('\n✓ All validations passed.');
+  process.exit(0);
+}
 
 // ── episodes-data.js ──────────────────────────────────────────────────────────
 {
@@ -45,6 +62,7 @@ const HTTPS = v => typeof v === 'string' && v.startsWith('https://');
       for (const k of ['artwork', 'spotifyUrl', 'appleUrl']) {
         if (!HTTPS(ep[k])) fail(`${at}: ${k} is not an https:// URL ("${ep[k]}")`);
       }
+      if (HTTPS(ep.artwork) && !allowedImage(ep.artwork)) fail(`${at}: artwork host is not in img-src in _headers ("${ep.artwork}")`);
       if (!Array.isArray(ep.films) || ep.films.length === 0) fail(`${at}: films missing`);
     });
     console.log(`  ✓ EPISODES: ${EPISODES.length} entries valid`);
@@ -59,6 +77,9 @@ const HTTPS = v => typeof v === 'string' && v.startsWith('https://');
       if (up.artworks != null && (!Array.isArray(up.artworks) || !up.artworks.every(HTTPS))) {
         fail(`${at}: artworks must be null or an array of https:// URLs`);
       }
+      (Array.isArray(up.artworks) ? up.artworks : []).forEach(a => {
+        if (HTTPS(a) && !allowedImage(a)) fail(`${at}: artwork host is not in img-src in _headers ("${a}")`);
+      });
       if (!['recorded', 'scheduled'].includes(up.status)) fail(`${at}: status must be "recorded" or "scheduled"`);
     });
     console.log(`  ✓ UPCOMING_EPISODES: ${UPCOMING_EPISODES.length} entries valid`);
@@ -76,14 +97,20 @@ const HTTPS = v => typeof v === 'string' && v.startsWith('https://');
       const at = `WATCHING[${i}] ("${w.title}")`;
       if (!w.title) fail(`WATCHING[${i}]: empty title`);
       if (!STATUSES.includes(w.status)) fail(`${at}: status "${w.status}" not one of ${STATUSES.join(' | ')}`);
-      if (!/^\d{4}-\d{2}$/.test(w.date)) fail(`${at}: date "${w.date}" must be YYYY-MM`);
+      if (!['Jess', 'Dima'].includes(w.who)) fail(`${at}: who "${w.who}" must be Jess or Dima`);
+      if (!w.type) fail(`${at}: empty type`);
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(w.date)) fail(`${at}: date "${w.date}" must be YYYY-MM`);
     });
     console.log(`  ✓ WATCHING: ${WATCHING.length} entries valid`);
   }
 }
 
+if (process.argv.includes('--data')) finish();
+
 // ── HTML invariants ───────────────────────────────────────────────────────────
-for (const page of ['index.html', 'episodes.html', 'watching.html', 'about.html']) {
+const episodePages = fs.existsSync(path.join(root, 'episodes'))
+  ? fs.readdirSync(path.join(root, 'episodes')).filter(f => f.endsWith('.html')).map(f => `episodes/${f}`) : [];
+for (const page of ['index.html', 'episodes.html', 'watching.html', 'about.html', ...episodePages]) {
   const html = read(page);
   // rel="noopener" with the quote right after only matches the bad (bare) form
   if (/rel="noopener"/.test(html)) fail(`${page}: external link missing rel="noopener noreferrer"`);
@@ -99,7 +126,7 @@ for (const page of ['index.html', 'episodes.html', 'watching.html', 'about.html'
   }
   if (!/<main[\s>]/.test(html)) fail(`${page}: missing <main> landmark`);
 }
-console.log('  ✓ HTML invariants hold on all 4 pages');
+console.log(`  ✓ HTML invariants checked on ${4 + episodePages.length} pages`);
 
 // ── 404.html ──────────────────────────────────────────────────────────────────
 // Its presence switches Cloudflare Pages from SPA fallback (every unknown URL
@@ -128,9 +155,12 @@ if (!fs.existsSync(path.join(root, '404.html'))) {
   console.log(`  ✓ sitemap.xml: ${locs.length} URLs, lastmod dates well-formed`);
 }
 
-if (errors.length) {
-  console.error(`\n✗ Validation failed with ${errors.length} error(s):`);
-  errors.forEach(e => console.error('  - ' + e));
-  process.exit(1);
+// ── Generated pages ───────────────────────────────────────────────────────────
+// Only worth checking once the data itself is sound.
+if (!errors.length) {
+  const stale = require('./build_pages.js').staleFiles();
+  if (stale.length) fail(`out of date, run "node .github/scripts/build_pages.js": ${stale.join(', ')}`);
+  else console.log('  ✓ Generated pages match the data');
 }
-console.log('\n✓ All validations passed.');
+
+finish();

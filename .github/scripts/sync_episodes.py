@@ -3,8 +3,12 @@
 Sync new episodes from the Couch Lobsters RSS feed into episodes-data.js.
 
 Runs daily via GitHub Actions. If new episodes are found (by itunes:episode
-number), they are prepended to the EPISODES array in episodes-data.js and the
-sitemap <lastmod> dates for the homepage and episodes page are refreshed.
+number), they are prepended to the EPISODES array in episodes-data.js. Episode
+descriptions are copied to episode-notes.json on every run, so editing one in
+the podcast host updates its page. build_pages.js then rebuilds the HTML.
+
+A feed that would silently lose an episode (empty, missing or repeated episode
+numbers) stops the run with an error before anything is written.
 
 Per-episode Apple Podcasts URLs are filled automatically from the iTunes
 Lookup API. Apple can take a day or two to index a new episode, so any entry
@@ -17,7 +21,8 @@ Sets the step output `new_episodes` (count) so the workflow can tell a new
 episode apart from an Apple-link backfill.
 """
 
-import datetime
+import html
+import json
 import os
 import re
 import time
@@ -28,7 +33,7 @@ from email.utils import parsedate_to_datetime
 RSS_URL       = 'https://couch-lobsters.lepodcast.fr/rss'
 ITUNES_LOOKUP = 'https://itunes.apple.com/lookup?id=1681472927&entity=podcastEpisode&limit=200'
 DATA_FILE     = 'episodes-data.js'
-SITEMAP_FILE  = 'sitemap.xml'
+NOTES_FILE    = 'episode-notes.json'
 ITUNES_NS     = 'http://www.itunes.com/dtds/podcast-1.0.dtd'
 
 SPOTIFY_SHOW_URL = 'https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y'
@@ -146,13 +151,55 @@ def get_rss_response():
         time.sleep(wait)
 
 
+def split_films(title):
+    """'A (2001) VS B (2012)' → both films. Accepts a lone lowercase 'vs' too,
+    but prefers ' VS ' so 'Tucker and Dale vs Evil VS BEEF' splits correctly."""
+    if ' VS ' in title:
+        return [f.strip() for f in title.split(' VS ')]
+    parts = re.split(r'\s+vs\.?\s+', title, flags=re.I)
+    return parts if len(parts) == 2 else [title]
+
+
+# Sign-off lines repeated in the descriptions; the site has its own links.
+BOILERPLATE = re.compile(
+    r'^(follow us|you can find us on|thank you for listening|ps: we no longer have)', re.I)
+
+
+def clean_description(raw):
+    """RSS description HTML → plain text, with a blank line between paragraphs."""
+    text  = re.sub(r'</p>|<br\s*/?>', '\n', raw or '', flags=re.I)
+    text  = html.unescape(re.sub(r'<[^>]+>', '', text))
+    lines = [re.sub(r'\s+([.,!?])', r'\1', re.sub(r'\s+', ' ', l)).strip() for l in text.split('\n')]
+    return '\n\n'.join(l for l in lines if l and not BOILERPLATE.match(l))
+
+
+def check_feed(episodes, unnumbered, known):
+    """Stop the run if the feed would make us miss an episode without noticing."""
+    nums     = [ep['num'] for ep in episodes]
+    problems = [f'"{t}" has no episode number. Add one in the podcast host.' for t in unnumbered]
+    problems += [f'Episode number {n} is used more than once.' for n in sorted(set(nums)) if nums.count(n) > 1]
+    if max(known) not in nums:
+        problems.append(f'Episode {max(known)} is on the site but not in the feed '
+                        f'({len(nums)} episodes found). Is the feed empty or moved?')
+    expected = max(known) + 1
+    for n in sorted(n for n in set(nums) if n > max(known)):
+        if n != expected:
+            problems.append(f'New episode is numbered {n}, expected {expected}. If that is right, '
+                            f'add it to {DATA_FILE} by hand.')
+            break
+        expected += 1
+    if problems:
+        raise SystemExit('RSS feed problem, nothing was changed:\n  - ' + '\n  - '.join(problems))
+
+
 def fetch_rss():
+    """Return (numbered episodes, titles of full episodes with no number)."""
     resp = get_rss_response()
     root = ET.fromstring(resp.content)
-    episodes = []
+    episodes, unnumbered = [], []
 
     for item in root.find('channel').findall('item'):
-        title    = get_text(item, 'title') or ''
+        title    = re.sub(r'\s+', ' ', get_text(item, 'title') or '')
         pub_date = get_text(item, 'pubDate') or ''
         num_str  = get_text(item, 'episode', ITUNES_NS)
         duration = parse_duration(get_text(item, 'duration', ITUNES_NS))
@@ -164,10 +211,12 @@ def fetch_rss():
             date = ''
 
         if not num_str or not num_str.isdigit():
-            print(f'  Skipping "{title}" — no itunes:episode tag found.')
+            kind = get_text(item, 'episodeType', ITUNES_NS) or 'full'
+            if kind == 'full':
+                unnumbered.append(title)
+            else:
+                print(f'  Skipping {kind} "{title}" — no episode number.')
             continue
-
-        films = [f.strip() for f in title.split(' VS ')] if ' VS ' in title else [title]
 
         episodes.append({
             'num':      int(num_str),
@@ -175,10 +224,11 @@ def fetch_rss():
             'date':     date,
             'duration': duration,
             'artwork':  artwork,
-            'films':    films,
+            'films':    split_films(title),
+            'notes':    clean_description(get_text(item, 'description')),
         })
 
-    return episodes
+    return episodes, unnumbered
 
 
 def existing_nums():
@@ -232,24 +282,26 @@ def backfill_apple_urls(content, apple_by_date, apple_by_title):
     return '\n'.join(lines), filled
 
 
-def update_sitemap_lastmod(today):
-    """Refresh <lastmod> for pages whose content changes when episodes land."""
-    with open(SITEMAP_FILE) as f:
-        xml = f.read()
-    for page in ('https://couchlobsters.com/', 'https://couchlobsters.com/episodes'):
-        xml = re.sub(
-            rf'(<loc>{re.escape(page)}</loc>\s*<lastmod>)\d{{4}}-\d{{2}}-\d{{2}}(</lastmod>)',
-            rf'\g<1>{today}\g<2>',
-            xml,
-        )
-    with open(SITEMAP_FILE, 'w') as f:
-        f.write(xml)
+def write_notes(episodes):
+    """Refresh episode-notes.json; returns True if any description changed."""
+    with open(NOTES_FILE, encoding='utf-8') as f:
+        old = json.load(f)
+    new = dict(old)   # keep notes for episodes that have dropped off the feed
+    new.update({str(ep['num']): ep['notes'] for ep in episodes if ep['notes']})
+    if new == old:
+        return False
+    ordered = dict(sorted(new.items(), key=lambda kv: -int(kv[0])))
+    with open(NOTES_FILE, 'w', encoding='utf-8') as f:
+        json.dump(ordered, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+    return True
 
 
 def main():
     print(f'Fetching {RSS_URL} …')
-    rss     = fetch_rss()
+    rss, unnumbered = fetch_rss()
     known   = existing_nums()
+    check_feed(rss, unnumbered, known)
     new_eps = sorted(
         [ep for ep in rss if ep['num'] not in known],
         key=lambda e: e['num'],
@@ -257,6 +309,9 @@ def main():
     )
 
     set_output('new_episodes', len(new_eps))
+
+    if write_notes(rss):
+        print(f'✓ Episode descriptions updated in {NOTES_FILE}.')
 
     with open(DATA_FILE) as f:
         content = f.read()
@@ -281,8 +336,7 @@ def main():
         f.write(content)
 
     if new_eps:
-        update_sitemap_lastmod(datetime.date.today().isoformat())
-        print(f'✓ Added {len(new_eps)} episode(s) to {DATA_FILE}; sitemap lastmod refreshed.')
+        print(f'✓ Added {len(new_eps)} episode(s) to {DATA_FILE}.')
         print('  ⚠ Spotify links default to the show URL — paste per-episode links when available.')
     if filled:
         print(f'✓ Backfilled {filled} per-episode Apple Podcasts link(s).')

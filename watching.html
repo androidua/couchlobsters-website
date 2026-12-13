@@ -50,9 +50,8 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <link rel="apple-touch-icon" href="favicon.jpg">
@@ -109,17 +108,223 @@
           <button class="watch-filter-btn" data-filter-person="Jess" aria-pressed="false">Jess</button>
           <button class="watch-filter-btn" data-filter-person="Dima" aria-pressed="false">Dima</button>
         </div>
-        <!-- Year filter: hidden by default; JS reveals and populates it when 2+ distinct years exist -->
-        <div class="watch-filter-year-wrapper" id="yearFilterWrapper">
-          <div class="watch-filter-divider" aria-hidden="true"></div>
-          <div class="watch-filter-group" id="yearFilters" aria-label="Filter by year"></div>
-        </div>
+        <!-- Year filter: only built once the picks span two or more years -->
+        <!-- build:years -->
+        <!-- /build:years -->
       </div>
 
-      <p class="watch-count" id="watchCount">Loading…</p>
+      <p class="watch-count" id="watchCount"><!-- build:count -->13 picks<!-- /build:count --></p>
 
-      <!-- Card grid — populated by JS -->
-      <div class="watch-grid" id="watchGrid"></div>
+      <div class="watch-grid" id="watchGrid"><!-- build:picks -->
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Severance</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Dima made me watch this.”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Scream 7</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+        </div>
+        <div class="watch-card" data-status="Watching" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watching">Watching</span>
+          </div>
+          <h2 class="watch-title">Monarch: Legacy of Monsters</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“S2 visually is impressive”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Wild things (1998)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“I can finally watch the threesome scene without my parents shutting off the telly in a blind panic. Yayy adulthood.”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Mayhem (2017)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Really fun B-series that takes blood soaked shots at corporate life. Love it.”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">War Machine (2026)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Don&#39;t they dare turn this into a franchise! Abort!”</p>
+        </div>
+        <div class="watch-card" data-status="Watching" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watching">Watching</span>
+          </div>
+          <h2 class="watch-title">Shrinking S2</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Just a nice lite show to watch, esp if you only have 30min”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Double jeopardy (1999)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Gosh I miss the nineties 😄”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Film</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Scary Movie 2</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“This is classic! Love the stupid jokes”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Derry girls (2018-2022)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Cannot recommend this show enough. Available on Netflix. Go binge it!”</p>
+        </div>
+        <div class="watch-card" data-status="Watching" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watching">Watching</span>
+          </div>
+          <h2 class="watch-title">One Piece</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Not as good as anime but good enought ;)”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">One Piece S02 (2026)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“I just love this show with all my heart! ❤️ I love the adventures, the whimsical characters, the universe, the morals… It ticks all of the boxes!!”</p>
+        </div>
+        <div class="watch-card" data-status="Watched" data-who="Jess" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watched">Watched</span>
+          </div>
+          <h2 class="watch-title">Deadloch S02 (2026)</h2>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Jess</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Excellent Australian crime comedy series. I&#39;ve been waiting for season 2 for what feels like forever. It&#39;s such a good show!”</p>
+        </div>
+        <!-- /build:picks --></div>
+      <p class="watch-empty watch-empty--full" id="watchEmpty" hidden>Nothing matches those filters yet.</p>
 
     </div>
   </section>
@@ -154,8 +359,6 @@
     </div>
   </footer>
 
-  <script src="episodes-data.js"></script>
-  <script src="watching-data.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

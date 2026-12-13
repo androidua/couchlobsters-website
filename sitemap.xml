@@ -2,26 +2,194 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://couchlobsters.com/</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://couchlobsters.com/episodes</loc>
-    <lastmod>2026-09-19</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://couchlobsters.com/watching</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://couchlobsters.com/about</loc>
-    <lastmod>2026-03-08</lastmod>
+    <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/28-le-pacte-des-loups-2001-vs-argo-2012</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/27-goodbye-lenin-2003-vs-highlander-1986</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/26-the-big-lebowski-1998-vs-conclave-2024</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/25-the-full-monty-1997-vs-charlies-angels-2000</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/24-oldboy-2003-vs-the-last-of-the-mohicans-1992</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/23-true-romance-1993-vs-the-da-vinci-code-2006</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/22-war-dogs-2016-vs-kiss-kiss-bang-bang-2005</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/21-perfect-days-2023-vs-8-mile-2002</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/20-hell-or-high-water-2016-vs-pearl-harbor-2001</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/19-death-note-2006-vs-hot-fuzz-2007</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/18-28-days-later-2002-vs-human-traffic-1999</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/17-hook-1991-vs-watchmen-2009</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/16-hunt-for-the-wilderpeople-2016-vs-four-rooms-1995</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/15-rush-hour-1998-vs-the-last-samurai-2003</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/14-pain-and-gain-2013-vs-her-2013</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/13-princess-mononoke-1997-vs-identity-2003</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/12-the-fast-and-the-furious-2001-vs-willy-wonka-and-the-chocolate-factory-1971</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/11-layer-cake-2004-vs-fargo-s05-2023</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/10-bruce-almighty-2003-vs-what-we-do-in-the-shadows-2014</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/9-goldeneye-1995-vs-dark-waters-2019</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/8-arrival-2016-vs-babylon-2022</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/7-ballers-2015-vs-you-dont-mess-with-the-zohan-2008</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/6-solar-opposites-2020-vs-the-matrix-1999</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/5-silo-2023-vs-midsommar-2019</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/4-bloodsport-1988-vs-barbarian-2022</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/3-tucker-and-dale-vs-evil-2010-vs-beef-2023</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/2-the-meg-2018-vs-the-faculty-1998</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://couchlobsters.com/episodes/1-the-glory-2023-vs-i-saw-the-devil-2010</loc>
+    <lastmod>2026-12-13</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
   </url>
 </urlset>

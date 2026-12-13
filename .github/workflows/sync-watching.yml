@@ -4,14 +4,19 @@ on:
   schedule:
     - cron: '0 */6 * * *'   # Every 6 hours — only commits when data actually changed
   workflow_dispatch:          # Also triggerable manually from GitHub Actions UI
+    inputs:
+      allow_fewer:
+        description: Allow fewer picks (tick after deliberately clearing out the Sheet)
+        type: boolean
+        default: false
 
 permissions:
   contents: write           # Allows GITHUB_TOKEN to push commits
   actions: write            # keepalive: re-enable the scheduled workflows (see last step)
 
-# Coalesce overlapping runs so two syncs never race on the same push.
+# Both syncs rebuild the same pages, so they share one group and never race.
 concurrency:
-  group: sync-watching
+  group: site-sync
   cancel-in-progress: false
 
 jobs:
@@ -34,54 +39,15 @@ jobs:
             -o /tmp/watching.csv
 
       - name: Convert CSV → watching-data.js
-        run: |
-          python3 - <<'PYEOF'
-          import csv, json, sys
+        env:
+          ALLOW_FEWER: ${{ inputs.allow_fewer }}
+        run: python3 .github/scripts/sync_watching.py /tmp/watching.csv
 
-          # If the sheet is unpublished or Google serves an error page with a
-          # 200, the CSV has no usable header / no rows. Fail loudly instead of
-          # committing an empty WATCHING array that would blank the page.
-          REQUIRED = {'title', 'who', 'type', 'status', 'date'}
+      - name: Check the data
+        run: node .github/scripts/validate.js --data
 
-          rows = []
-          with open('/tmp/watching.csv', newline='', encoding='utf-8-sig') as f:
-              reader = csv.DictReader(f)
-              missing = REQUIRED - {h.strip() for h in (reader.fieldnames or [])}
-              if missing:
-                  sys.exit(f'CSV is missing column(s) {sorted(missing)} — sheet unpublished '
-                           f'or restructured? Refusing to overwrite watching-data.js.')
-              for row in reader:
-                  # Skip blank rows (e.g. accidental empty lines in the sheet)
-                  if not row.get('title', '').strip():
-                      continue
-                  rows.append({
-                      'title':  row.get('title',  '').strip(),
-                      'who':    row.get('who',    '').strip(),
-                      'type':   row.get('type',   '').strip(),
-                      'status': row.get('status', '').strip(),
-                      'date':   row.get('date',   '').strip(),
-                      'notes':  row.get('notes',  '').strip(),
-                  })
-
-          if not rows:
-              sys.exit('Sheet returned 0 picks — refusing to wipe watching-data.js.')
-
-          # Build the JS file — no timestamp so the file only changes when data changes
-          out = [
-              '// Auto-generated from Google Sheets — do not edit manually.',
-              '// To update: edit the Google Sheet; GitHub Actions syncs it every 6 hours.',
-              'var WATCHING = [',
-          ]
-          for i, r in enumerate(rows):
-              comma = '' if i == len(rows) - 1 else ','
-              out.append(f'  {json.dumps(r, ensure_ascii=False)}{comma}')
-          out.append('];')
-
-          with open('watching-data.js', 'w', encoding='utf-8') as f:
-              f.write('\n'.join(out) + '\n')
-
-          print(f'Wrote {len(rows)} entries to watching-data.js')
-          PYEOF
+      - name: Rebuild pages
+        run: node .github/scripts/build_pages.js
 
       - name: Validate before committing
         run: node .github/scripts/validate.js
@@ -90,8 +56,8 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git diff --quiet watching-data.js || (
-            git add watching-data.js &&
+          git add -A
+          git diff --cached --quiet || (
             git commit -m "chore: sync watching data ($(date -u '+%Y-%m-%d %H:%M UTC'))" &&
             git pull --rebase origin main &&
             git push

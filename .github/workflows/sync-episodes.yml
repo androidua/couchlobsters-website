@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write   # commit and push episodes-data.js + sitemap.xml
+  contents: write   # commit and push the data files + rebuilt pages
   issues: write     # open the manual-follow-ups issue for new episodes
   actions: write    # keepalive: re-enable the scheduled workflows (see last step)
 
-# Coalesce overlapping runs so two syncs never race on the same push.
+# Both syncs rebuild the same pages, so they share one group and never race.
 concurrency:
-  group: sync-episodes
+  group: site-sync
   cancel-in-progress: false
 
 jobs:
@@ -42,26 +42,32 @@ jobs:
         id: sync
         run: python .github/scripts/sync_episodes.py
 
+      - name: Check the data
+        run: node .github/scripts/validate.js --data
+
+      - name: Rebuild pages
+        run: node .github/scripts/build_pages.js
+
       - name: Validate before committing
         run: node .github/scripts/validate.js
 
-      - name: Commit and push if episode data changed
+      - name: Commit and push if anything changed
         id: commit
         env:
           NEW_EPISODES: ${{ steps.sync.outputs.new_episodes }}
         run: |
-          if git diff --quiet episodes-data.js sitemap.xml; then
+          git add -A
+          if git diff --cached --quiet; then
             echo "No changes — nothing to commit."
             echo "pushed=false" >> "$GITHUB_OUTPUT"
           else
             if [ "$NEW_EPISODES" != "0" ]; then
               msg="chore: auto-sync new episode(s) from RSS feed"
             else
-              msg="chore: backfill Apple Podcasts episode link(s)"
+              msg="chore: refresh episode data and pages"
             fi
             git config user.name  "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add episodes-data.js sitemap.xml
             git commit -m "$msg"
             git pull --rebase origin main
             git push
@@ -79,15 +85,16 @@ jobs:
             --body "$(cat <<'EOF'
           The daily RSS sync just added new episode(s) to episodes-data.js.
 
-          Automated already: episode entry, Apple Podcasts per-episode link
-          (via iTunes API — retried daily if Apple hasn't indexed it yet),
-          sitemap lastmod dates.
+          Automated already: episode entry, its own page, Apple Podcasts
+          per-episode link (via iTunes API — retried daily if Apple hasn't
+          indexed it yet), sitemap.
 
           Still manual:
           - [ ] Replace the Spotify show-URL stopgap with the per-episode link
                 (not available via any unauthenticated API)
           - [ ] Update UPCOMING_EPISODES in episodes-data.js (remove the
                 now-published entry / add the next one)
+          - [ ] Run `node .github/scripts/build_pages.js` before committing
 
           Close this issue once both are done and pushed.
           EOF

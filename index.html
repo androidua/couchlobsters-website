@@ -41,6 +41,15 @@
         "url": "https://couchlobsters.com/",
         "image": "https://couchlobsters.com/logo.jpg",
         "inLanguage": "en-AU",
+        "webFeed": "https://couch-lobsters.lepodcast.fr/rss",
+        "sameAs": [
+          "https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y",
+          "https://podcasts.apple.com/au/podcast/couch-lobsters/id1681472927",
+          "https://www.deezer.com/en/show/5945017",
+          "https://www.imdb.com/title/tt41898845/",
+          "https://www.instagram.com/couchlobsters/",
+          "https://facebook.com/couchlobsters"
+        ],
         "genre": ["Film", "Television", "Movie Reviews", "Pop Culture"],
         "author": [
           {
@@ -78,9 +87,8 @@
   }
   </script>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+  <link rel="preload" href="/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/jpeg" href="favicon.jpg">
   <link rel="apple-touch-icon" href="favicon.jpg">
@@ -165,32 +173,217 @@
     <div class="container">
       <div class="section-header">
         <h2>Latest <em>Episodes</em></h2>
-        <a href="episodes.html" class="link-arrow" id="allEpisodesLink">All episodes →</a>
+        <a href="episodes.html" class="link-arrow">All episodes →</a>
       </div>
-      <div class="episodes-grid" id="latestEpisodes">
-        <!-- Populated by JS -->
-      </div>
+      <div class="episodes-grid" id="latestEpisodes"><!-- build:latest -->
+        <article class="episode-card">
+          <a href="/episodes/28-le-pacte-des-loups-2001-vs-argo-2012" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/e8/86/medium_e886eca9eb8ce193768d98ea57929c053eae4141.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 28</span>
+              <span class="episode-card-duration">1h 48m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/28-le-pacte-des-loups-2001-vs-argo-2012">Le Pacte des Loups (2001) VS Argo (2012)</a></h3>
+            <div class="episode-card-date">12 September 2026</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/episode/1DL1p3AY30wqym5DZuLex1" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: Le Pacte des Loups (2001) VS Argo (2012)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/le-pacte-des-loups-2001-vs-argo-2012/id1681472927?i=1000789187741" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: Le Pacte des Loups (2001) VS Argo (2012)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <article class="episode-card">
+          <a href="/episodes/27-goodbye-lenin-2003-vs-highlander-1986" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/5e/21/medium_5e21806a851e3157cb3e487d70fd797eb16e9fb0.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 27</span>
+              <span class="episode-card-duration">1h 24m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/27-goodbye-lenin-2003-vs-highlander-1986">Goodbye Lenin (2003) VS Highlander (1986)</a></h3>
+            <div class="episode-card-date">7 June 2026</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/show/6KbzgmH3YRS2mc0cbjd82y" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: Goodbye Lenin (2003) VS Highlander (1986)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/goodbye-lenin-2003-vs-highlander-1986/id1681472927?i=1000771541437" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: Goodbye Lenin (2003) VS Highlander (1986)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <article class="episode-card">
+          <a href="/episodes/26-the-big-lebowski-1998-vs-conclave-2024" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/ca/0f/medium_ca0f7df1c26c36f2b2b366a62ee1226c03c7333e.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 26</span>
+              <span class="episode-card-duration">1h 47m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/26-the-big-lebowski-1998-vs-conclave-2024">The Big Lebowski (1998) VS Conclave (2024)</a></h3>
+            <div class="episode-card-date">8 March 2026</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/episode/64f0Kwdf4gXJiuls2Z8q2E" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: The Big Lebowski (1998) VS Conclave (2024)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/the-big-lebowski-1998-vs-conclave-2024/id1681472927?i=1000753872205" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: The Big Lebowski (1998) VS Conclave (2024)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <article class="episode-card">
+          <a href="/episodes/25-the-full-monty-1997-vs-charlies-angels-2000" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/35/f5/medium_35f53ebcb19b0a84a87ed208a8b2074f241204a8.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 25</span>
+              <span class="episode-card-duration">1h 24m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/25-the-full-monty-1997-vs-charlies-angels-2000">The Full Monty (1997) VS Charlie&#39;s Angels (2000)</a></h3>
+            <div class="episode-card-date">13 December 2025</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/episode/2WVgmXOhDCg9DV2uNUDAWc" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: The Full Monty (1997) VS Charlie&#39;s Angels (2000)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/the-full-monty-1997-vs-charlies-angels-2000/id1681472927?i=1000741132684" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: The Full Monty (1997) VS Charlie&#39;s Angels (2000)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <article class="episode-card">
+          <a href="/episodes/24-oldboy-2003-vs-the-last-of-the-mohicans-1992" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/2e/31/medium_2e31887d2a1799df051fa497d2667c2baa41f6ed.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 24</span>
+              <span class="episode-card-duration">1h 41m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/24-oldboy-2003-vs-the-last-of-the-mohicans-1992">Oldboy (2003) VS The Last of the Mohicans (1992)</a></h3>
+            <div class="episode-card-date">18 October 2025</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/episode/3GWNGUSB1j9lRe0nfxWF8V" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: Oldboy (2003) VS The Last of the Mohicans (1992)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/oldboy-2003-vs-the-last-of-the-mohicans-1992/id1681472927?i=1000732430139" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: Oldboy (2003) VS The Last of the Mohicans (1992)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <article class="episode-card">
+          <a href="/episodes/23-true-romance-1993-vs-the-da-vinci-code-2006" class="episode-card-artwork-wrap" tabindex="-1" aria-hidden="true">
+            <img class="episode-card-artwork" src="https://uploads.podcloud.fr/uploads/covers/2b/f6/medium_2bf68e237c44e00d7c328e4b293d08ae2a874ae2.jpg" alt="" width="512" height="512" loading="lazy" data-fallback="/logo.jpg">
+          </a>
+          <div class="episode-card-body">
+            <div class="episode-card-meta">
+              <span class="episode-card-num">EP 23</span>
+              <span class="episode-card-duration">1h 39m</span>
+            </div>
+            <h3 class="episode-card-title"><a href="/episodes/23-true-romance-1993-vs-the-da-vinci-code-2006">True Romance (1993) VS The Da Vinci Code (2006)</a></h3>
+            <div class="episode-card-date">17 August 2025</div>
+            <div class="episode-card-links">
+              <a href="https://open.spotify.com/episode/2QdBpdsP0oGr0QvLRdC6pI" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-spotify" aria-label="Spotify: True Romance (1993) VS The Da Vinci Code (2006)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg> Spotify</a>
+              <a href="https://podcasts.apple.com/au/podcast/true-romance-1993-vs-the-da-vinci-code-2006/id1681472927?i=1000722287516" target="_blank" rel="noopener noreferrer" class="ep-link ep-link-apple" aria-label="Apple Podcasts: True Romance (1993) VS The Da Vinci Code (2006)"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg> Apple</a>
+            </div>
+          </div>
+        </article>
+        <!-- /build:latest --></div>
     </div>
   </section>
 
-  <!-- NEXT EPISODE TEASER -->
-  <section class="next-episode" id="nextEpisodeSection">
+  <!-- NEXT EPISODE TEASER (from UPCOMING_EPISODES) -->
+  <!-- build:teasers -->
+  <section class="next-episode">
     <div class="container">
-      <div id="nextEpisodeTeaser" class="teaser-grid"></div>
+      <div class="teaser-grid">
+          <div class="teaser-card">
+            <div class="teaser-header">
+              <span class="teaser-label">◆ Next Episode</span>
+              <span class="teaser-badge teaser-badge--soon">✳ Recorded · Releasing Soon</span>
+            </div>
+            <div class="teaser-films">
+              <div class="teaser-film">
+                <div class="teaser-film-art teaser-film-art--a"><img src="https://image.tmdb.org/t/p/w500/2c6ofLTa5CRfeQjVA1bWiYBdxQN.jpg" alt="The Studio (2025) poster" class="teaser-film-poster" loading="lazy" data-fallback="remove"></div>
+                <p class="teaser-film-title">The Studio (2025)</p>
+              </div>
+              <div class="teaser-vs">VS</div>
+              <div class="teaser-film">
+                <div class="teaser-film-art teaser-film-art--b"><img src="https://image.tmdb.org/t/p/w500/67xRIXm5TxXRT4nV2V4AEJ9yq2d.jpg" alt="A Real Pain (2024) poster" class="teaser-film-poster" loading="lazy" data-fallback="remove"></div>
+                <p class="teaser-film-title">A Real Pain (2024)</p>
+              </div>
+            </div>
+          </div>
+          <div class="teaser-card">
+            <div class="teaser-header">
+              <span class="teaser-label">◆ Up Next</span>
+              <span class="teaser-badge">Coming Soon</span>
+            </div>
+            <div class="teaser-films">
+              <div class="teaser-film">
+                <div class="teaser-film-art teaser-film-art--a"><img src="https://image.tmdb.org/t/p/w500/wXDFtcnYtevleGzCmAD2ReQnJ4l.jpg" alt="Roofman (2025) poster" class="teaser-film-poster" loading="lazy" data-fallback="remove"></div>
+                <p class="teaser-film-title">Roofman (2025)</p>
+              </div>
+              <div class="teaser-vs">VS</div>
+              <div class="teaser-film">
+                <div class="teaser-film-art teaser-film-art--b"><img src="https://image.tmdb.org/t/p/w500/Abnm1Ws3JH0ReCfEhLMPwPcMcGO.jpg" alt="The Raid (2011) poster" class="teaser-film-poster" loading="lazy" data-fallback="remove"></div>
+                <p class="teaser-film-title">The Raid (2011)</p>
+              </div>
+            </div>
+          </div>
+      </div>
     </div>
   </section>
+  <!-- /build:teasers -->
 
-  <!-- CURRENTLY WATCHING TEASER -->
-  <section class="watching-preview">
+  <!-- CURRENTLY WATCHING (revealed by main.js while the picks are recent) -->
+  <!-- build:watching -->
+  <section class="watching-preview" id="watchingPreview" data-newest="2026-03" hidden>
     <div class="container">
       <div class="section-header">
         <h2>Currently <em>Watching</em></h2>
         <a href="watching.html" class="link-arrow">All picks →</a>
       </div>
-      <!-- Populated by JS — renders items with status "Watching", split by host -->
-      <div class="watching-split" id="watchingTeaser"></div>
+      <div class="watching-split">
+        <div class="watching-host-col">
+          <div class="watching-host-label">
+            <div class="watch-avatar watch-avatar--jess" aria-hidden="true">J</div>
+            <span>Jess</span>
+          </div>
+        <p class="watch-empty">Nothing on rotation right now.</p>
+        </div>
+        <div class="watching-host-col">
+          <div class="watching-host-label">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <span>Dima</span>
+          </div>
+        <div class="watch-card" data-status="Watching" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watching">Watching</span>
+          </div>
+          <h3 class="watch-title">Monarch: Legacy of Monsters</h3>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“S2 visually is impressive”</p>
+        </div>
+        <div class="watch-card" data-status="Watching" data-who="Dima" data-year="2026">
+          <div class="watch-card-top">
+            <span class="watch-type-badge">Series</span>
+            <span class="watch-status-badge watch-status--watching">Watching</span>
+          </div>
+          <h3 class="watch-title">Shrinking S2</h3>
+          <div class="watch-meta">
+            <div class="watch-avatar watch-avatar--dima" aria-hidden="true">D</div>
+            <div class="watch-meta-text">
+              <span class="watch-who">Dima</span>
+              <span aria-hidden="true">·</span>
+              <span>Mar 2026</span>
+            </div>
+          </div>
+          <p class="watch-note">“Just a nice lite show to watch, esp if you only have 30min”</p>
+        </div>
+        </div>
+      </div>
     </div>
   </section>
+  <!-- /build:watching -->
 
   <!-- LISTEN SECTION -->
   <section class="listen">
@@ -252,8 +445,6 @@
     </div>
   </footer>
 
-  <script src="episodes-data.js"></script>
-  <script src="watching-data.js"></script>
   <script src="main.js"></script>
 </body>
 </html>

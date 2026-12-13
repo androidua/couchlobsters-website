@@ -3,6 +3,35 @@
    Dark cinematic theme with bold editorial feel
    ============================================ */
 
+/* Self-hosted fonts (latin subset, licences in fonts/OFL.txt). The weight range
+   matches what the site loaded from Google Fonts. */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/bebas-neue.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-weight: 300 500;
+  font-display: swap;
+  src: url('fonts/dm-sans.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'DM Sans';
+  font-style: italic;
+  font-weight: 300;
+  font-display: swap;
+  src: url('fonts/dm-sans-italic.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Playfair Display';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/playfair-display-italic.woff2') format('woff2');
+}
+
 :root {
   --bg: #0d0d0d;
   --bg2: #141414;
@@ -38,6 +67,9 @@ body {
 
 img { display: block; max-width: 100%; }
 a { color: inherit; text-decoration: none; }
+
+/* Beats any display: set on a component, so the hidden attribute always works */
+[hidden] { display: none !important; }
 
 .container {
   width: 100%;
@@ -427,6 +459,7 @@ a { color: inherit; text-decoration: none; }
 
 .episode-card-artwork {
   width: 100%;
+  height: auto;
   aspect-ratio: 1;
   object-fit: cover;
   transition: transform 0.4s ease;
@@ -437,6 +470,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .episode-card-artwork-wrap {
+  display: block;
   overflow: hidden;
   position: relative;
 }
@@ -475,6 +509,7 @@ a { color: inherit; text-decoration: none; }
   margin-bottom: 8px;
   color: var(--text);
 }
+.episode-card-title a:hover { color: var(--accent); }
 
 .episode-card-date {
   font-size: 12px;
@@ -515,6 +550,83 @@ a { color: inherit; text-decoration: none; }
   color: var(--text-muted);
 }
 .ep-link-apple:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ============================================
+   EPISODE PAGE
+   ============================================ */
+
+.episode-page {
+  padding: 110px 0 100px;
+}
+
+.episode-page-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 64px);
+  align-items: start;
+  margin: 28px 0 64px;
+}
+
+.episode-page-artwork {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+}
+
+.episode-page-title {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 60px);
+  letter-spacing: 0.03em;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.episode-page-title em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.7em;
+  color: var(--accent);
+}
+
+.episode-page-meta {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.episode-page-text > p:not([class]) {
+  max-width: 60ch;
+  margin-bottom: 14px;
+}
+
+.episode-page-text .hero-warning { margin: 10px 0 24px; }
+.episode-page-text .hero-cta { justify-content: flex-start; }
+
+.episode-page-also {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-top: 20px;
+}
+.episode-page-also a { color: var(--accent); text-decoration: underline; }
+
+.episode-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 28px;
+}
+.episode-nav-link { font-size: 15px; line-height: 1.4; }
+.episode-nav-link span {
+  display: block;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+.episode-nav-link:hover { color: var(--accent); }
+.episode-nav-link--newer { grid-column: 2; text-align: right; }
 
 /* ============================================
    LISTEN SECTION
@@ -838,6 +950,8 @@ a { color: inherit; text-decoration: none; }
 
   .hosts-grid { grid-template-columns: 1fr; }
 
+  .episode-page-grid { grid-template-columns: 1fr; }
+
   .section-header { flex-direction: column; align-items: flex-start; }
 }
 
@@ -853,11 +967,7 @@ a { color: inherit; text-decoration: none; }
 
 /* ── Next Episode Teaser ───────────────────────────────────────────── */
 .next-episode {
-  display: none;
   padding: 0 0 5rem;
-}
-.next-episode.is-visible {
-  display: block;
 }
 
 /* Grid wrapper for one or more upcoming-episode teaser cards */
@@ -1104,6 +1214,7 @@ a { color: inherit; text-decoration: none; }
 /* Title */
 .watch-title {
   font-family: var(--font-display);
+  font-weight: 400;
   font-size: clamp(22px, 2.4vw, 28px);
   letter-spacing: 0.03em;
   line-height: 1;
@@ -1324,13 +1435,6 @@ a { color: inherit; text-decoration: none; }
   .watch-grid { grid-template-columns: 1fr; }
 }
 
-/* Year filter wrapper — hidden until JS detects 2+ distinct years in the data.
-   display:contents makes the wrapper invisible as a flex item so the nested divider
-   and year pill group participate directly in the parent flex layout. */
-.watch-filter-year-wrapper { display: none; }
-.watch-filter-year-wrapper.is-visible { display: contents; }
-
-
 /* ============================================
    404 PAGE
    ============================================ */
@@ -1352,4 +1456,17 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   flex-wrap: wrap;
   gap: 8px 32px;
+}
+
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

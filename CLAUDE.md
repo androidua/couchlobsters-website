@@ -8,7 +8,8 @@ Place this file in the root of the `couchlobsters-website` repo.
 ## What This Project Is
 
 A static podcast website for **Couch Lobsters** — a film & TV series podcast hosted by
-Jess & Dima. Built as plain HTML/CSS/JS (no frameworks, no build step required).
+Jess & Dima. Plain HTML/CSS/JS, no frameworks and nothing to install. One script,
+`node .github/scripts/build_pages.js`, turns the data files into static HTML; the result is committed.
 
 **Live domain:** couchlobsters.com  
 **GitHub repo:** https://github.com/androidua/couchlobsters-website  
@@ -16,7 +17,11 @@ Jess & Dima. Built as plain HTML/CSS/JS (no frameworks, no build step required).
 **www:** `www.couchlobsters.com` 301-redirects to the apex via a Cloudflare **Redirect Rule** (dashboard →
 Rules → Redirect Rules, "www → apex") — it lives in Cloudflare, not this repo. The `www` DNS record must stay
 proxied (orange cloud) or the rule stops firing and www returns HTTP 522 (the Pages project only lists the apex).  
-**Workflow:** Edit files locally → `git push` → Cloudflare auto-deploys within ~2 minutes
+**Email:** nobody sends from @couchlobsters.com, so DNS blocks it (SPF `-all`, DMARC `p=reject`). Before
+anyone starts, change SPF to `v=spf1 include:_spf.google.com ~all`, turn on DKIM in Google Admin, and only then
+relax DMARC to `p=none`, tightening it again once mail passes.  
+**Uptime:** UptimeRobot checks `/episodes` every 5 minutes for the text `episode-card`.  
+**Workflow:** Edit files → run `build_pages.js` if data changed → `git push` → Cloudflare deploys in ~2 minutes
 
 ---
 
@@ -26,23 +31,29 @@ proxied (orange cloud) or the rule stops firing and www returns HTTP 522 (the Pa
 couchlobsters-website/
 ├── index.html          ← Homepage (hero, concept, latest episodes, platform links, upcoming episode teasers)
 ├── episodes.html       ← All episodes page (full grid of all episodes)
+├── episodes/           ← One page per episode — GENERATED, never edit by hand
 ├── watching.html       ← What We're Watching page (filterable grid: status × person × year)
 ├── about.html          ← About page (show description + host bios)
-├── 404.html            ← Not-found page — its presence makes Cloudflare return real 404s (root-absolute paths, noindex)
+├── 404.html            ← Not-found page — its presence makes Cloudflare return real 404s (root-absolute paths, noindex).
+│                         Episode pages copy their nav and footer from here
 ├── style.css           ← All styles (dark cinematic theme, gold accent #e8c96d)
-├── episodes-data.js    ← Episode data array + UPCOMING_EPISODES teaser config (data only — no functions)
+├── fonts/              ← Self-hosted fonts (latin subset, woff2) + licence
+├── episodes-data.js    ← Episode data array + UPCOMING_EPISODES teaser config (data only — read by the build, not the browser)
+├── episode-notes.json  ← Episode descriptions — auto-synced from the RSS feed (do not edit manually)
 ├── watching-data.js    ← Watching picks — auto-generated from Google Sheets (do not edit manually)
-├── main.js             ← Nav toggle + episode/teaser card rendering + watching page logic + all helpers
-├── logo.jpg            ← Self-hosted podcast logo (640×640 JPEG) — nav/hero/footer images + og:image on all pages
+├── main.js             ← Nav toggle, image fallbacks, watching filters (no rendering)
+├── logo.jpg            ← Self-hosted podcast logo (640×640 JPEG) — nav/hero/footer images + og:image on the main pages
 ├── favicon.jpg         ← Self-hosted podcast logo (300×300 JPEG) — used as <link rel="icon"> on all pages
 ├── favicon.ico         ← ICO binary (16×16 + 64×64 PNG) — required for Safari's /favicon.ico domain lookup
-├── robots.txt          ← Allow all + sitemap pointer
-├── sitemap.xml         ← All 4 pages (extensionless URLs) with <lastmod> (episode sync auto-refreshes / and /episodes)
+├── robots.txt          ← Allow all + sitemap pointer (Cloudflare adds its AI-crawler rules on top)
+├── sitemap.xml         ← All pages (extensionless URLs) — GENERATED, including <lastmod>
 ├── _headers            ← Cloudflare Pages security headers (CSP, X-Frame-Options, etc.)
-├── .github/workflows/sync-watching.yml  ← 6-hourly GitHub Action: Google Sheets CSV → watching-data.js
-├── .github/workflows/sync-episodes.yml  ← Daily GitHub Action: RSS → episodes-data.js + follow-up issue
+├── .github/workflows/sync-watching.yml  ← 6-hourly GitHub Action: Google Sheets CSV → watching-data.js → pages
+├── .github/workflows/sync-episodes.yml  ← Daily GitHub Action: RSS → episodes-data.js → pages + follow-up issue
 ├── .github/workflows/validate.yml       ← CI guardrail: validates data files + HTML invariants on every push
-├── .github/scripts/sync_episodes.py     ← RSS parser (fills + retries Apple links via iTunes API, updates sitemap)
+├── .github/scripts/build_pages.js       ← Builds episode pages, card lists and sitemap from the data files
+├── .github/scripts/sync_episodes.py     ← RSS parser (fills + retries Apple links via iTunes API, copies descriptions)
+├── .github/scripts/sync_watching.py     ← Google Sheets CSV → watching-data.js
 ├── .github/scripts/validate.js          ← Validation script shared by CI and both sync workflows
 └── CLAUDE.md           ← This file
 ```
@@ -51,37 +62,52 @@ couchlobsters-website/
 
 ## How the Site Works
 
-- **No build tools.** Pure HTML, CSS, JavaScript. No npm, no webpack, nothing to install.
-- **Episodes are data-driven.** All episode info lives in `episodes-data.js` as a JS array called `EPISODES`.
-  Both `index.html` (shows latest 6 on desktop, 4 on mobile) and `episodes.html` (shows all) pull from this same array.
+- **Nothing to install.** Pure HTML, CSS, JavaScript. No npm, no webpack.
+- **Cards and episode pages are built ahead of time.** `build_pages.js` reads the three data files and writes
+  `episodes/*.html`, `sitemap.xml`, and everything between the `<!-- build:x -->` markers in `index.html`,
+  `episodes.html` and `watching.html`. Edit outside the markers; anything inside is overwritten.
+  Run it after editing a data file, `404.html`'s nav/footer, or the script itself. If you forget, validation
+  fails on push, and the next daily sync rebuilds. It is static on purpose: search engines get a page per
+  episode, and lists drawn by JS made the footer jump (layout shift 0.6).
+- **Episode URLs** are `/episodes/<num>-<title>`. Changing a title changes its URL, so add a `_redirects` line if
+  you do. Card links to them are extensionless, unlike the nav links, so `python3 -m http.server` shows a
+  404 when you click one; add `.html` to preview.
+- **Homepage** shows the latest 6 episodes on desktop, 4 on mobile.
+- **"Currently Watching" on the homepage** hides itself when the newest "Watching" pick is over 90 days old
+  (`WATCHING_MAX_AGE_DAYS` in `main.js`).
 - **Upcoming-episode teasers** are driven by the `UPCOMING_EPISODES` array in `episodes-data.js` (one card per
   entry; `status: "recorded"` shows a "✳ Recorded · Releasing Soon" badge). Set to `[]` to hide the section.
 - **Episodes auto-sync daily.** `.github/workflows/sync-episodes.yml` fetches the RSS feed, prepends new episodes
-  to `EPISODES`, fills per-episode Apple links via the iTunes Lookup API, refreshes sitemap `lastmod`, and opens
-  a GitHub issue listing the remaining manual steps (Spotify per-episode link, teaser update). Spotify episode
+  to `EPISODES`, copies descriptions to `episode-notes.json`, fills per-episode Apple links via the iTunes Lookup
+  API, rebuilds the pages, and opens a GitHub issue listing the remaining manual steps (Spotify per-episode link, teaser update). Spotify episode
   URLs are NOT available via any unauthenticated API — new episodes get the show URL until pasted manually
   (for the *latest* episode only, `open.spotify.com/embed/show/<id>` exposes its `spotify:episode:` ID).
+  Signed-out visitors can also see the episode links on the show's normal Spotify page, so they can be read in a browser.
   If Apple hasn't indexed an episode yet, it keeps the Apple show URL and every later run retries the lookup.
+- **Syncs fail loudly.** A run goes red, and nothing is committed, if the feed is empty or moved, an episode has no
+  number, a repeated number or a gap, the Sheet loses a column or over half its picks, or a row has an unknown host,
+  status or month. The log names the problem. After clearing out the Sheet on purpose, run the watching sync by hand
+  with "Allow fewer picks" ticked.
 - **Scheduled workflows keep themselves alive.** GitHub disables cron workflows in public repos after 60 days
   without a push (this happened 2026-09-07 and ep 28 was missed). Each sync's last step calls
   `PUT /actions/workflows/<file>/enable` for both syncs (`actions: write`) to reset that clock — no dummy commits.
   Check state with `gh workflow list --all`; re-enable with `gh workflow enable <name>`.
-- **Episode artwork** is hotlinked directly from the podcast RSS feed CDN (podcloud.fr).
+- **Episode artwork** is hotlinked from the podcast host (podcloud.fr). The pages use its resized copies
+  (`medium_` 512px on cards, `big_` 1024px for sharing); the 2048px originals are ~4× heavier.
 - **What We're Watching** is a filterable page (`watching.html`) showing picks by Jess & Dima.
   Data lives in `watching-data.js` (auto-generated — do not edit manually).
   Managed via Google Sheets; a GitHub Actions workflow (`.github/workflows/sync-watching.yml`) fetches the sheet
   as CSV every 6 hours and commits `watching-data.js` only when content has changed.
-  Uses `var WATCHING` (not `const`) — Safari scopes top-level `const` to the declaring script; `var` attaches
-  to `window` and is visible across all script tags. Do not change to `const`.
 - **CI validation** (`.github/workflows/validate.yml` → `.github/scripts/validate.js`) runs on every push and
   inside both sync workflows before committing: JS syntax, episode/watching data shape, https-only URLs,
-  no bare `rel="noopener"`, no inline `onerror=`, no hardcoded episode counts, sitemap well-formedness.
+  artwork hosts allowed by the CSP,
+  no bare `rel="noopener"`, no inline `onerror=`, no hardcoded episode counts, sitemap well-formedness, pages up to date.
 - **Brand images are self-hosted**: `logo.jpg` (640×640, nav/hero/footer + og:image), `favicon.jpg` (300×300,
   `<link rel="icon">` on all pages) + `favicon.ico` (binary ICO in repo root — Safari auto-requests
   `/favicon.ico` for root-domain URLs; without this file Cloudflare Pages serves `index.html` instead, causing
   the tab icon to fall back to a letter). Never hotlink brand images from the Spotify CDN — those URLs rotate.
-- **Fonts** are loaded from Google Fonts: Bebas Neue (display), DM Sans (body), Playfair Display (italic accents).
-- **Security headers** are set in `_headers` (Cloudflare Pages format). CSP allowlists Cloudflare Insights, Google Fonts, and podcast image CDNs.
+- **Fonts** are self-hosted in `fonts/`: Bebas Neue (display), DM Sans (body), Playfair Display (italic accents).
+- **Security headers** are set in `_headers` (Cloudflare Pages format). CSP allowlists Cloudflare Insights and podcast image CDNs.
 
 ---
 
@@ -154,6 +180,8 @@ const UPCOMING_EPISODES = [
 ];
 ```
 
+Then run `node .github/scripts/build_pages.js` and commit the result.
+
 **When an episode is published:** remove its entry from `UPCOMING_EPISODES` (the daily
 episode sync adds it to `EPISODES` automatically, and the sync's follow-up issue reminds you).
 
@@ -174,7 +202,7 @@ RSS feed (including Apple links and sitemap updates) and opens a follow-up issue
 two remaining manual steps: the Spotify per-episode link and the `UPCOMING_EPISODES` cleanup.
 
 To add one manually (or fix a synced entry), edit the **top** of the `EPISODES` array
-in `episodes-data.js`. Each episode object looks like this:
+in `episodes-data.js`, then run `node .github/scripts/build_pages.js`. Each episode object looks like this:
 
 ```javascript
 {
@@ -199,6 +227,8 @@ https://couch-lobsters.lepodcast.fr/rss
 This is a **solo project** — push directly to `main`. No branches, no pull requests.
 
 ```bash
+node .github/scripts/build_pages.js   # only needed if data changed
+node .github/scripts/validate.js
 git add .
 git commit -m "Brief description of what changed"
 git push
@@ -220,7 +250,7 @@ Semantic versioning — bump in README badge + git tag in same commit:
 git tag vX.Y.Z && git push origin vX.Y.Z
 ```
 
-Current version: **v1.4.5**
+Current version: **v1.5.0**
 
 ### Pre-commit README checklist (minor and major bumps)
 
@@ -234,10 +264,12 @@ Before committing a **minor or major** version bump, always check:
 
 ## Things Still To Do
 
-- [ ] Consider adding individual episode pages (optional — not planned yet)
 - [ ] Add host photos to About page when available
-- [ ] Paste per-episode Spotify links for the 14 older episodes still using the show URL
-      (not fetchable without authenticated Spotify API access; list in the v1.4.0 commit message)
+- [ ] Episodes 9 and 27 are missing from Spotify (checked 13 Dec 2026), so both use the show URL. Episode 27's
+      link worked in July. Find out why, then paste the new links
+- [ ] Write 2–3 real sentences per episode in the podcast host's description; they flow to the episode pages,
+      Spotify and Apple, and are what could rank for film names
+- [ ] Set the podcast's website to couchlobsters.com in the podcast host (the feed's main link is lepodcast.fr)
 
 ---
 
@@ -279,13 +311,15 @@ Every page must maintain all of the following. Never add a page without them.
 the large card format expects 2:1 landscape art and would crop it badly.
 
 ### JSON-LD structured data
-- `index.html`: `PodcastSeries` + `WebSite` in a `@graph`
-- `episodes.html`: `BreadcrumbList` (static) + `ItemList` of `PodcastEpisode` (injected by `main.js`)
+- `index.html`: `PodcastSeries` (with `sameAs` profiles + `webFeed`) + `WebSite` in a `@graph`
+- `episodes.html`: `BreadcrumbList` + `ItemList` linking to the episode pages (generated)
+- `episodes/*.html`: `PodcastEpisode` + `BreadcrumbList` (generated)
 - `watching.html` / `about.html`: `BreadcrumbList` (+ `Person` × 2 on about)
 - `<script type="application/ld+json">` is CSP-exempt — no `script-src` changes needed
 
 ### sitemap.xml
-All public pages must be listed with `<lastmod>` dates. Update `lastmod` whenever content on a page changes significantly. `watching.html` uses `changefreq="weekly"` (auto-synced from Sheets).
+Generated by `build_pages.js`, which moves `<lastmod>` to today when a page's built content changes. For hand edits
+(`about.html`, or copy outside the build markers) update the date yourself; the build keeps it. `watching.html` uses `changefreq="weekly"` (auto-synced from Sheets).
 
 ### 404 page
 `404.html` is the one exception to the per-page tags above: `noindex`, no canonical/OG/sitemap entry, and
@@ -316,13 +350,12 @@ Security headers live in `_headers` (Cloudflare Pages format). Keep all of these
 - All new external image domains (e.g. TMDB posters, new CDNs) must be added to `img-src` in `_headers`
 - `<script type="application/ld+json">` is data, not a script — CSP-exempt
 
-### JS security practices (in `main.js`)
-- All data inserted via `innerHTML` must pass through `escapeHtml()` — prevents XSS
-- All URLs used in `href`/`src` attributes must pass through `safeUrl()` — prevents `javascript:` injection —
-  and then `escapeHtml()` (`escapeHtml(safeUrl(url))`) so a stray quote can't break out of the attribute
-- These two helpers must remain in place whenever new card types or data sources are added
+### JS security practices
+- In `build_pages.js`, every value from a data file must pass through `escapeHtml()`, and every URL through
+  `safeUrl()` first (`escapeHtml(safeUrl(url))`) — the feed and the Sheet are outside input
+- JSON-LD goes through `jsonLd()`, which escapes `<` so a title can't close the script tag
+- Keep rendering out of `main.js`: it shows and hides what is already in the HTML, and uses no `innerHTML`
 - **Never use `onerror="..."` inline event attributes** — treated as `'unsafe-inline'` by CSP `script-src`; blocked by the site's own headers
-- After every `innerHTML` assignment on a container with images, call `attachImageFallbacks(container)`
-  - Images that should fall back to the podcast cover: add `data-fallback="${ARTWORK_FALLBACK}"` to the `<img>` tag
-  - Images that should be removed on failure (e.g. teaser posters): add `data-fallback="remove"`
-  - `ARTWORK_FALLBACK` constant at top of `main.js` holds the self-hosted podcast cover URL (`logo.jpg`)
+- Image fallbacks are handled by `attachImageFallbacks()`, driven by an attribute on the `<img>`:
+  - `data-fallback="/logo.jpg"` swaps in the podcast cover
+  - `data-fallback="remove"` removes the image (e.g. teaser posters)
